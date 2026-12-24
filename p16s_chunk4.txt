@@ -1,0 +1,40 @@
+  SURAHS16.forEach(function(su,i){
+   if(q&&norm(su.name).indexOf(q)===-1)return;
+   item16(list,ar(i+1)+'. سورة '+su.name+' ('+ar(su.count)+' آية)',function(){openSurah16(i+1,0);});
+  });
+ }
+ input.oninput=render;render();
+}
+function openSurah16(n,focusAyah){
+ var su=SURAHS16[n-1];if(!su)return;
+ var body=overlay16('سورة '+su.name);
+ var selStart=focusAyah||0,selEnd=0,loop=false;
+ var info=note16(body,'دوس على أول آية، وبعدين دوس على آخر آية، كده حددت من كذا لكذا.');
+ var sel=el('select','miro-select');
+ [['محمود خليل الحصري','Husary_128kbps'],['محمد صديق المنشاوي','Minshawy_Murattal_128kbps'],['عبد الباسط عبد الصمد','Abdul_Basit_Murattal_192kbps'],['مشاري راشد العفاسي','Alafasy_128kbps']].forEach(function(r){
+  var o=el('option',null,'بصوت: '+r[0]);o.value=r[1];
+  if(r[1]===g('mirath78_reciter','Husary_128kbps'))o.selected=true;
+  sel.appendChild(o);
+ });
+ sel.onchange=function(){s('mirath78_reciter',sel.value);};
+ body.appendChild(sel);
+ var row1=el('div','m15-nav');body.appendChild(row1);
+ var playBtn=el('button','miro-row-btn','▶️ اسمع المحدد');
+ var repBtn=el('button','miro-row-btn','🔁 كرر ٣ مرات');
+ row1.appendChild(playBtn);row1.appendChild(repBtn);
+ var row2=el('div','m15-nav');body.appendChild(row2);
+ var loopBtn=el('button','miro-row-btn','🔁 تكرار مستمر: مقفول');
+ var stopBtn=el('button','miro-row-btn','⏹️ إيقاف');
+ row2.appendChild(loopBtn);row2.appendChild(stopBtn);
+ var row3=el('div','m15-nav');body.appendChild(row3);
+ var bmBtn=el('button','miro-row-btn','📌 وقفت هنا');
+ var clearBtn=el('button','miro-row-btn','✖️ امسح التحديد');
+ row3.appendChild(bmBtn);row3.appendChild(clearBtn);
+ var holder=el('div');body.appendChild(holder);
+ var spans={};
+ function paint(){
+  Object.keys(spans).forEach(function(k){
+   var a=parseInt(k,10);
+   var on=selStart&&a>=selStart&&a<=(selEnd||selStart);
+   spans[k].classList.toggle('m16-sel',!!on);
+  });

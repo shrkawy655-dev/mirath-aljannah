@@ -1,0 +1,79 @@
+   if(hd===12)add('white-eve-'+key2,new Date(d.getFullYear(),d.getMonth(),d.getDate(),20,0).getTime(),'🌕 بكرة الأيام البيض','بكرة ١٣ من الشهر الهجري، صيام الأيام البيض سنة عن النبي ﷺ');
+   if(hd>=13&&hd<=15)add('white-'+key2,new Date(d.getFullYear(),d.getMonth(),d.getDate(),7,0).getTime(),'🌕 النهاردة من الأيام البيض','تقبل الله صيامك، وما تنساش الدعاء وانت صايم');
+  }
+ }
+ return out;
+}
+function customEvents14(){
+ var alarms=g('mirath14_alarms',[]),out=[],now=Date.now();
+ alarms.forEach(function(a,idx){
+  var parts=String(a.time||'').split(':');if(parts.length<2)return;
+  for(var offset=0;offset<14;offset++){
+   var d=new Date();d.setDate(d.getDate()+offset);
+   d.setHours(parseInt(parts[0],10)||0,parseInt(parts[1],10)||0,0,0);
+   if(d.getTime()>now+5000)out.push({id:'custom14-'+idx+'-'+offset,at:d.getTime(),title:'⏰ '+(a.label||'منبه'),text:a.label||'منبه ميراث الجنة',sound:''});
+  }
+ });
+ return out;
+}
+function allEvents14(){
+ var base=[];
+ try{
+  if(window.__mirath10&&window.__mirath10.buildEvents)base=window.__mirath10.buildEvents(14,Date.now()+5000)||[];
+ }catch(e){}
+ var events=base.concat(extraEvents14(base)).concat(customEvents14());
+ events.sort(function(a,b){return a.at-b.at;});
+ return events;
+}
+function scheduleAll14(testInSec){
+ var events=allEvents14();
+ if(testInSec)events.push({id:'test14-'+Date.now(),at:Date.now()+testInSec*1000,title:'🔔 تنبيه تجريبي من ميراث الجنة',text:'كده المنبهات شغالة عندك والتطبيق مقفول، الأذان هيوصلك في وقته.',sound:''});
+ events.sort(function(a,b){return a.at-b.at;});
+ var ok=false;
+ try{
+  if(window.MirathNative&&window.MirathNative.schedule){window.MirathNative.schedule(JSON.stringify(events));ok=true;}
+ }catch(e){}
+ s('mirath14_last_schedule',{at:Date.now(),count:events.length,ok:ok});
+ return {events:events,ok:ok};
+}
+setTimeout(function(){scheduleAll14(0);},4000);
+setTimeout(function(){scheduleAll14(0);},15000);
+var lastVis=0;
+document.addEventListener('visibilitychange',function(){
+ if(document.visibilityState==='visible'&&Date.now()-lastVis>60000){lastVis=Date.now();scheduleAll14(0);}
+});
+function fmtTime14(ts){
+ try{return new Date(ts).toLocaleString('ar-EG',{weekday:'long',hour:'numeric',minute:'2-digit'});}
+ catch(e){return new Date(ts).toString();}
+}
+function overlay14(title){
+ var old=document.querySelector('.m14-overlay');if(old)old.remove();
+ var ov=el('div','miro-overlay m14-overlay'),panel=el('div','miro-panel'),head=el('div','miro-panel-head');
+ head.appendChild(el('div','miro-panel-title',title));
+ var close=el('button','miro-close','✕');close.onclick=function(){ov.remove();};head.appendChild(close);
+ panel.appendChild(head);var body=el('div');panel.appendChild(body);ov.appendChild(panel);
+ ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+ document.body.appendChild(ov);return body;
+}
+function openAlarms14(){
+ var body=overlay14('⏰ المنبهات والإشعارات');
+ var diag=el('div','mirath8-note','');body.appendChild(diag);
+ function refreshDiag(){
+  var events=allEvents14();
+  var native=!!(window.MirathNative&&window.MirathNative.schedule);
+  var next=events.length?events[0]:null;
+  diag.textContent=(native?'✅ النسخة دي تطبيق مثبت، المنبهات بتتظبط على الموبايل نفسه. ':'⚠️ النسخة دي مش تطبيق مثبت، المنبهات هتشتغل والتطبيق مفتوح بس. ')
+   +'عدد المنبهات الجاهزة: '+ar(events.length)+' منبه (الأذان والتنبيهات لحد ١٤ يوم قدام).'
+   +(next?' أقرب منبه: '+next.title+' — '+fmtTime14(next.at)+'.':' لسه مفيش منبهات جاهزة، اتأكد إن المدينة متظبطة في المواقيت.');
+ }
+ refreshDiag();
+ var row1=el('div','m14-row');
+ var permBtn=el('button','miro-row-btn','١) اسمح بالإشعارات');
+ permBtn.onclick=function(){
+  try{if(window.MirathNative&&window.MirathNative.requestNotifications)window.MirathNative.requestNotifications();}catch(e){}
+  try{if(typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission();}catch(e){}
+  diag.textContent='لو ظهرلك طلب سماح بالإشعارات دوس سماح، وبعدين دوس زرار ٢.';
+ };
+ var setBtn=el('button','miro-row-btn','٢) ظبط المنبهات دلوقتي');
+ setBtn.onclick=function(){
+  var r=scheduleAll14(0);

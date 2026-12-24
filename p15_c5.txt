@@ -1,0 +1,64 @@
+  var next=el('button','miro-row-btn','الصفحة اللي بعدها ▶');next.onclick=function(){go(page+1);};
+  nav.appendChild(prev);nav.appendChild(next);
+  big15(holder,'📑 فهرس الكتاب',function(){frame.src='https://shamela.ws/book/932';label.textContent='فهرس موضوعات الكتاب، اختر القصة ودوس عليها';});
+  go(page);
+ }
+ function showBook(heads){
+  var sections=heads.map(function(h,i){return {title:h.title,start:h.page,end:heads[i+1]?heads[i+1].page-1:h.page+29};});
+  holder.innerHTML='';
+  note15(holder,'كتاب قصص الأنبياء للحافظ ابن كثير كامل، كل قصة طويلة بفصولها زي الكتاب نفسه. اختر من الفهرس أو ابحث باسم النبي، والتطبيق بيحفظ مكان ما وقفت.');
+  var input=el('input','mirath8-input');input.type='text';input.placeholder='ابحث في فهرس القصص…';holder.appendChild(input);
+  var toc=el('div','m15-toc');holder.appendChild(toc);
+  var tools=el('div','m15-nav');holder.appendChild(tools);
+  var bmBtn=el('button','miro-row-btn','📌 أكمل من حيث وقفت');
+  var plus=el('button','miro-row-btn','أ+'),minus=el('button','miro-row-btn','أ-');
+  tools.appendChild(bmBtn);tools.appendChild(plus);tools.appendChild(minus);
+  var read=el('div');holder.appendChild(read);
+  var cur=g('mirath15_prophets_bm',0);if(cur<0||cur>=sections.length)cur=0;
+  var font=g('mirath11_font',19);
+  function getPage(p){
+   return idbGet15('prophets15_p'+p).then(function(cached){
+    if(cached)return cached;
+    return getText15('https://api.turath.io/page?book_id=932&pg='+p,null,'القصة').then(function(t){
+     var txt=strip15(longest15(JSON.parse(t),''));
+     if(!txt||txt.length<80)throw new Error('empty');
+     idbSet15('prophets15_p'+p,txt);return txt;
+    });
+   });
+  }
+  function show(i){
+   cur=Math.max(0,Math.min(sections.length-1,i));s('mirath15_prophets_bm',cur);
+   var sec=sections[cur];read.innerHTML='';
+   var card=el('div','mirath7-reader-card');card.appendChild(el('h3',null,sec.title));
+   var tx=el('div','m15-text');tx.style.fontSize=font+'px';card.appendChild(tx);read.appendChild(card);
+   tx.appendChild(el('p',null,'جاري تحميل القصة…'));
+   var pages=[];for(var p=sec.start;p<=Math.min(sec.end,sec.start+29);p++)pages.push(p);
+   var out=[];
+   pages.reduce(function(chain,p){return chain.then(function(){return getPage(p).then(function(t){t.split(/\n+/).forEach(function(par){if(par.trim())out.push(par.trim());});}).catch(function(){});});},Promise.resolve())
+    .then(function(){
+     tx.innerHTML='';
+     if(!out.length){tx.appendChild(el('p',null,'النص محتاج نت أول مرة، اتأكد من النت وجرّب اللي بعده.'));return;}
+     out.forEach(function(par){tx.appendChild(el('p',null,par));});
+    });
+   var nav=el('div','m15-nav');read.appendChild(nav);
+   var prev=el('button','miro-row-btn','⬅ السابق');prev.disabled=cur===0;prev.onclick=function(){show(cur-1);};
+   var pos=el('button','miro-row-btn',ar(cur+1)+' / '+ar(sections.length));pos.onclick=function(){toc.scrollIntoView({behavior:'smooth'});};
+   var next=el('button','miro-row-btn','التالي ➡');next.disabled=cur===sections.length-1;next.onclick=function(){show(cur+1);};
+   nav.appendChild(next);nav.appendChild(pos);nav.appendChild(prev);
+   card.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function renderToc(){
+   var q=norm(input.value);toc.innerHTML='';
+   sections.forEach(function(sec,i){
+    if(q&&norm(sec.title).indexOf(q)===-1)return;
+    var b=el('button',null,sec.title);b.onclick=function(){show(i);};toc.appendChild(b);
+   });
+   if(!toc.children.length)toc.appendChild(el('div','mirath8-note','لا توجد نتائج في الفهرس.'));
+  }
+  input.oninput=renderToc;
+  bmBtn.onclick=function(){show(g('mirath15_prophets_bm',0));};
+  plus.onclick=function(){font=Math.min(28,font+1);s('mirath11_font',font);show(cur);};
+  minus.onclick=function(){font=Math.max(15,font-1);s('mirath11_font',font);show(cur);};
+  renderToc();show(cur);
+ }
+ var cached=g('mirath15_prophets_heads',null);

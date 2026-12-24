@@ -1,0 +1,33 @@
+ var ap=h<12?'صباحا':'مساء';var hh=h%12;if(hh===0)hh=12;
+ return ar(hh)+':'+ar(m<10?'0'+m:m)+' '+ap;
+}
+function buildTop16(tools){
+ if(document.getElementById('mirath16-top'))return;
+ var top=el('div','m16-top');top.id='mirath16-top';
+ var clock=el('div','m16-clock','--:--');
+ var date=el('div','m16-date','');
+ var next=el('div','m16-next','');
+ var prayers=el('div','m16-prayers');
+ top.appendChild(clock);top.appendChild(date);top.appendChild(next);top.appendChild(prayers);
+ var searchWrap=el('div','m16-search');searchWrap.id='mirath16-search';
+ var input=document.createElement('input');input.type='text';
+ input.placeholder='🔍 ابحث عن أي حاجة في التطبيق…';
+ var results=el('div','m16-results');
+ searchWrap.appendChild(input);searchWrap.appendChild(results);
+ if(tools.firstChild){tools.insertBefore(searchWrap,tools.firstChild);tools.insertBefore(top,searchWrap);}
+ else{tools.appendChild(top);tools.appendChild(searchWrap);}
+ function tick(){
+  var now=new Date();
+  var h=now.getHours(),hh=h%12;if(hh===0)hh=12;
+  clock.textContent=ar(hh)+':'+ar(now.getMinutes()<10?'0'+now.getMinutes():now.getMinutes())+':'+ar(now.getSeconds()<10?'0'+now.getSeconds():now.getSeconds())+' '+(h<12?'صباحا':'مساء');
+  var mil='',hij='';
+  try{mil=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);}catch(e){mil=now.toLocaleDateString();}
+  try{hij=new Intl.DateTimeFormat('ar-EG-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(now);}catch(e){}
+  date.innerHTML='';
+  date.appendChild(el('div',null,'📅 '+mil));
+  if(hij)date.appendChild(el('div',null,'🌙 '+hij));
+ }
+ tick();setInterval(tick,1000);
+ function paintPrayers(){
+  var ev=prayerEvents16(),now=Date.now();
+  var today=ev.filter(function(e){var d=new Date(e.at),n=new Date();return d.getDate()===n.getDate()&&d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();});

@@ -1,0 +1,58 @@
+(function(){try{
+if(window.__mBooks13)return;window.__mBooks13=1;
+function g(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function s(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
+function norm(x){return (x||'').replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');}
+var st=el('style');st.textContent=
+'.m13-toc{max-height:46vh;overflow:auto;border:1px solid rgba(185,138,47,.35);border-radius:14px;padding:8px;margin-top:10px}'+
+'.m13-toc button{display:block;width:100%;text-align:right;background:transparent;border:0;border-bottom:1px solid rgba(0,0,0,.06);padding:10px 8px;font-size:16px;font-weight:700;cursor:pointer;color:inherit;line-height:1.7}'+
+'.m13-toc button.m13-l1{font-size:18px;font-weight:900;color:#0e6b4f;background:rgba(14,107,79,.07);border-radius:10px}'+
+'.m13-toc button.m13-l3{padding-right:26px;font-weight:500;font-size:15px}'+
+'.m13-text{line-height:2.15;text-align:justify;margin-top:10px}.m13-text p{margin:0 0 14px}'+
+'.m13-nav{display:flex;gap:8px;margin-top:14px}.m13-nav button{flex:1}'+
+'.m13-tools{display:flex;gap:8px;margin-top:10px}.m13-tools button{flex:1}';
+document.head.appendChild(st);
+function overlay13(title){
+ var old=document.querySelector('.m13-overlay');if(old)old.remove();
+ var ov=el('div','miro-overlay m13-overlay'),panel=el('div','miro-panel'),head=el('div','miro-panel-head');
+ head.appendChild(el('div','miro-panel-title',title));
+ var close=el('button','miro-close','✕');close.onclick=function(){ov.remove();};head.appendChild(close);
+ panel.appendChild(head);var body=el('div');panel.appendChild(body);ov.appendChild(panel);
+ ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+ document.body.appendChild(ov);return body;
+}
+function idbGet(key){return new Promise(function(res){try{var r=indexedDB.open('mirath-books',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){var q=r.result.transaction('kv','readonly').objectStore('kv').get(key);q.onsuccess=function(){res(q.result||null);};q.onerror=function(){res(null);};};r.onerror=function(){res(null);};}catch(e){res(null);}});}
+function idbSet(key,val){try{var r=indexedDB.open('mirath-books',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){r.result.transaction('kv','readwrite').objectStore('kv').put(val,key);};}catch(e){}}
+function jsonp(url,ms){
+ return new Promise(function(resolve,reject){
+  var cb='__m13cb'+Math.floor(Math.random()*1e9),done=false;
+  var sc=document.createElement('script');
+  var timer=setTimeout(function(){finish(new Error('timeout'));},ms||25000);
+  function finish(err,val){if(done)return;done=true;clearTimeout(timer);try{delete window[cb];}catch(e){window[cb]=null;}if(sc.parentNode)sc.parentNode.removeChild(sc);if(err)reject(err);else resolve(val);}
+  window[cb]=function(v){finish(null,v);};
+  sc.onerror=function(){finish(new Error('script'));};
+  sc.src=url.replace('CB',cb);
+  document.head.appendChild(sc);
+ });
+}
+function fetchText(url,ms){
+ var opts={};
+ if(window.AbortController){var ac=new AbortController();opts.signal=ac.signal;setTimeout(function(){try{ac.abort();}catch(e){}},ms||20000);}
+ return fetch(url,opts).then(function(r){if(!r.ok)throw new Error('http');return r.text();});
+}
+function getText(url,ms,prog,label){
+ var enc=encodeURIComponent(url);
+ var tries=[
+  function(){return fetchText(url,ms);},
+  function(){return jsonp('https://api.allorigins.win/get?callback=CB&url='+enc,ms).then(function(j){
+   if(!j||j.contents==null)throw new Error('empty');
+   if(j.status&&j.status.http_code>=400)throw new Error('http');
+   return j.contents;});},
+  function(){return jsonp('https://proxy.corsfix.com/?url='+enc+'&callback=CB',ms).then(function(j){
+   if(!j||j.body==null||j.status>=400)throw new Error('empty');
+   return typeof j.body==='string'?j.body:JSON.stringify(j.body);});}
+ ];
+ var i=0;
+ return new Promise(function(resolve,reject){

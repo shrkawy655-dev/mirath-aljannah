@@ -1,0 +1,32 @@
+ var p=el('p',null,'قال النبي ﷺ: فيه ساعة لا يوافقها عبد مسلم وهو قائم يصلي يسأل الله تعالى شيئا إلا أعطاه إياه. وأرجح الأقوال أنها آخر ساعة من يوم الجمعة بعد صلاة العصر إلى غروب الشمس. فاجلس في مكانك بعد العصر، استقبل القبلة، وادع بإلحاح ويقين: لنفسك ولوالديك ولأهلك ولأموات المسلمين، وكرر: يا حي يا قيوم برحمتك أستغيث، اللهم إني أسألك من الخير كله عاجله وآجله، وأعوذ بك من الشر كله عاجله وآجله.');
+ p.style.lineHeight='2.1';p.style.textAlign='justify';card.appendChild(p);body.appendChild(card);
+ big16(body,'🤲 صل على النبي ﷺ وانت بتدعي',function(){openSalawat16();});
+}
+/* ---------- Dhikr reminder while app is closed ---------- */
+var PHRASES16=[
+{t:'اللهم صل وسلم على نبينا محمد ﷺ',u:'https://archive.org/download/108SratAlKautherARiverInParadiseAbdulAzizNada/Salawat%20Ibrahimiyyah%20Recited%201%20Time.mp3'},
+{t:'سبحان الله وبحمده، سبحان الله العظيم',u:'https://www.hisnmuslim.com/audio/ar/256.mp3'},
+{t:'سبحان الله والحمد لله ولا إله إلا الله والله أكبر',u:'https://www.hisnmuslim.com/audio/ar/257.mp3'}
+];
+var testAt16=0;
+function dhikrCfg16(){return g('mirath16_dhikr',{on:1,mins:30});}
+function dhikrEvents16(){
+ var cfg=dhikrCfg16();if(!cfg.on)return [];
+ var step=(cfg.mins||30)*60000,now=Date.now();
+ var start=Math.ceil((now+60000)/step)*step,out=[];
+ for(var t=start;t<now+48*3600000;t+=step){
+  var ph=PHRASES16[Math.floor(t/step)%PHRASES16.length];
+  out.push({id:'dhikr16-'+t,at:t,title:ph.t,text:'ذكر يذكّرك بالله، ردده معاه',sound:ph.u});
+ }
+ return out;
+}
+function wrapSchedule16(){
+ try{
+  if(!window.MirathNative||!window.MirathNative.schedule)return false;
+  if(window.MirathNative.__m16wrapped)return true;
+  var orig=window.MirathNative.schedule.bind(window.MirathNative);
+  window.MirathNative.schedule=function(json){
+   try{
+    var ev=JSON.parse(json);
+    if(Array.isArray(ev)){
+     ev=ev.filter(function(e){return !(e&&String(e.id||'').indexOf('dhikr16-')===0);});

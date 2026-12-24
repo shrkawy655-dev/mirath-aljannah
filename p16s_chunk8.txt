@@ -1,0 +1,29 @@
+  prog.textContent='عملت '+ar(c)+' من '+ar(FRIDAY16.length)+' سنة'+(c===FRIDAY16.length?' 🎉 ما شاء الله، كملتهم كلهم':'');
+ }
+ FRIDAY16.forEach(function(it,i){
+  var row=el('label','m16-check'+(done[i]?' m16-done':''));
+  var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!done[i];
+  var tx=el('div');
+  tx.appendChild(el('b',null,ar(i+1)+'. '+it[0]));
+  tx.appendChild(el('span',null,it[1]));
+  cb.onchange=function(){done[i]=cb.checked?1:0;s(key,done);row.classList.toggle('m16-done',cb.checked);paintProg();};
+  row.appendChild(cb);row.appendChild(tx);body.appendChild(row);
+ });
+ paintProg();
+ big16(body,'📖 اقرأ سورة الكهف دلوقتي',function(){openSurah16(18,0);});
+}
+function openSalawat16(){
+ var body=overlay16('🤲 الصلاة على النبي ﷺ');
+ note16(body,'دوس على الزرار الكبير كل مرة تصلي على النبي ﷺ، وخاصة يوم الجمعة وليلة الجمعة.');
+ var count=g('mirath16_salawat',0);
+ var big=el('button','miro-row-btn','اللهم صل وسلم على نبينا محمد ﷺ');
+ big.style.cssText='width:100%;margin-top:14px;padding:26px 10px;font-size:21px;line-height:1.8';
+ body.appendChild(big);
+ var label=note16(body,'صليت '+ar(count)+' مرة');
+ big.onclick=function(){count++;s('mirath16_salawat',count);label.textContent='صليت '+ar(count)+' مرة';try{if(navigator.vibrate)navigator.vibrate(15);}catch(e){}};
+ big16(body,'↺ صفّر العداد',function(){count=0;s('mirath16_salawat',0);label.textContent='صليت ٠ مرة';});
+}
+function openFridayHour16(){
+ var body=overlay16('⏰ ساعة الإجابة يوم الجمعة');
+ var card=el('div','mirath7-reader-card');
+ card.appendChild(el('h3',null,'ساعة لا يرد فيها الدعاء'));

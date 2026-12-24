@@ -1,0 +1,56 @@
+   if(btn.closest&&btn.closest('#mirath15-hub-row'))continue;
+   if(btn.dataset.m15done)continue;
+   var text=(btn.textContent||'').trim();
+   if(!text)continue;
+   if(text.indexOf('شارك')>-1||text.indexOf('مشاركة')>-1){btn.dataset.m15done='1';continue;}
+   btn.dataset.m15done='1';
+   var node=btn;
+   while(node.parentNode&&node.parentNode!==tools)node=node.parentNode;
+   if(text.indexOf('أقسام جديدة')>-1){chainBtn15=btn;node.style.display='none';continue;}
+   var cat=catOf15(text);
+   var found=null;
+   collected15.forEach(function(c){if(c.text===text)found=c;});
+   if(found){found.btn=btn;found.cat=cat;}
+   else collected15.push({text:text,btn:btn,cat:cat});
+   node.style.display='none';
+  }
+ }catch(e){}
+}
+document.addEventListener('click',function(e){
+ var b=e.target;
+ while(b&&b.tagName!=='BUTTON')b=b.parentNode;
+ if(!b)return;
+ var t=b.textContent||'';
+ if(t.indexOf('قصص الأنبياء')>-1&&t.indexOf('أدعية')===-1){
+  e.preventDefault();e.stopPropagation();
+  openProphetsLong();
+ }
+},true);
+function badge15(){
+ try{
+  var els=document.querySelectorAll('div,span,p');
+  for(var i=0;i<els.length;i++){
+   var t=(els[i].textContent||'').trim();
+   if(t==='ميراث الجنة 8.6'||t==='ميراث الجنة 8.5')els[i].textContent='ميراث الجنة 8.7';
+  }
+ }catch(e){}
+}
+function banner15(){
+ if(g('mirath15_seen',0))return;
+ s('mirath15_seen',1);
+ var b=el('div');b.style.cssText='position:fixed;top:14px;left:12px;right:12px;z-index:10002;max-width:600px;margin:0 auto;background:linear-gradient(145deg,#0e6b4f,#06231a);color:#fff;border:2px solid #b98a2f;border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:sans-serif;direction:rtl;text-align:center';
+ b.appendChild(el('div',null,'✅ الأقسام اترتبت ووصل جديد'));
+ b.children[0].style.cssText='font-size:19px;font-weight:900;color:#ffe9a8';
+ var tx=el('div',null,'بقى عندك ٤ أقسام كبار بس في الرئيسية: القرآن والمصحف، الأذكار والدعاء، القصص والكتب، المواقيت والمنبهات. وجوه هتلاقي مصحف المسجد الأقصى، وقصص الأنبياء كاملة لابن كثير طويلة، وقصص من القرآن وقصص الصحابة وأدعية الأنبياء.');
+ tx.style.cssText='margin-top:6px;font-size:15px;line-height:1.8;font-weight:700';b.appendChild(tx);
+ var ok=el('button',null,'تمام');ok.style.cssText='margin-top:12px;width:100%;background:#ffd76a;color:#123;border:0;border-radius:12px;padding:11px 6px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit';
+ ok.onclick=function(){b.remove();};b.appendChild(ok);
+ document.body.appendChild(b);
+}
+function start15(){
+ organize15();badge15();
+ setInterval(function(){organize15();badge15();},2500);
+ setTimeout(banner15,3500);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start15);else start15();
+}catch(e){}})();

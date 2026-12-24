@@ -1,0 +1,95 @@
+  ['headings','indexes','index','children','data','items'].forEach(function(k){if(node[k])heads13(node[k],out);});
+ }
+ return out;
+}
+function longestText13(node,best){
+ if(!node)return best;
+ if(typeof node==='string')return node.length>best.length?node:best;
+ if(Array.isArray(node)){node.forEach(function(n){best=longestText13(n,best);});return best;}
+ if(typeof node==='object'){
+  Object.keys(node).forEach(function(k){
+   if(k==='name'||k==='title'||k==='author')return;
+   best=longestText13(node[k],best);
+  });
+ }
+ return best;
+}
+function getJson13(url,prog,label){
+ return getText(url,30000,prog,label).then(function(t){return JSON.parse(t);});
+}
+function openRaheeq13(){
+ var body=overlay13('🌙 الرحيق المختوم');
+ var holder=el('div');body.appendChild(holder);
+ var prog=el('div','mirath8-note','جاري تحميل الكتاب فصول مرتبة زي الكتاب نفسه…');
+ holder.appendChild(prog);
+ function fallback(){
+  holder.innerHTML='';
+  holder.appendChild(el('div','mirath8-note','الرحيق المختوم في السيرة النبوية، للشيخ صفي الرحمن المباركفوري. التطبيق بيحفظ آخر صفحة وقفت عندها.'));
+  var page=g('mirath78_raheeq_page',1);
+  var label=el('div','mirath8-note','');holder.appendChild(label);
+  var frame=document.createElement('iframe');frame.className='m78-frame';holder.appendChild(frame);
+  function go(p){page=Math.max(1,Math.min(459,p));s('mirath78_raheeq_page',page);label.textContent='صفحة '+ar(page)+' من '+ar(459);frame.src='https://shamela.ws/book/9820/'+page;}
+  var nav=el('div','m13-nav');
+  var prev=el('button','miro-row-btn','⬅ الصفحة اللي قبلها');prev.onclick=function(){go(page-1);};
+  var next=el('button','miro-row-btn','الصفحة اللي بعدها ➡');next.onclick=function(){go(page+1);};
+  nav.appendChild(next);nav.appendChild(prev);holder.appendChild(nav);
+  go(page);
+ }
+ function showBook(id,uniq){
+  var sections=uniq.map(function(h,i){
+   return {title:h.title,level:2,start:h.page,end:uniq[i+1]?uniq[i+1].page-1:459};
+  });
+  var cache={};
+  function getPage(p){
+   if(cache[p])return Promise.resolve(cache[p]);
+   return idbGet('raheeq13_p'+id+'_'+p).then(function(cached){
+    if(cached){cache[p]=cached;return cached;}
+    var urls=[
+     'https://api.turath.io/page?book_id='+id+'&pg='+p,
+     'https://api.turath.io/page?id='+id+'&pg='+p,
+     'https://api.turath.io/page?book_id='+id+'&page='+p
+    ];
+    var i=0;
+    return new Promise(function(resolve,reject){
+     (function next(){
+      if(i>=urls.length){reject(new Error('page'));return;}
+      getJson13(urls[i++],null,'الفصل').then(function(j){
+       var txt=longestText13(j,'');
+       if(!txt||txt.length<80)throw new Error('empty');
+       cache[p]=strip13(txt);
+       idbSet('raheeq13_p'+id+'_'+p,cache[p]);
+       resolve(cache[p]);
+      }).catch(next);
+     })();
+    });
+   });
+  }
+  function getParas(idx){
+   var sec=sections[idx],pages=[],out=[];
+   for(var p=sec.start;p<=Math.min(sec.end,sec.start+24);p++)pages.push(p);
+   return pages.reduce(function(chain,p){
+    return chain.then(function(){return getPage(p).then(function(t){
+     t.split(/\n+/).forEach(function(par){if(par.trim())out.push(par.trim());});
+    }).catch(function(){});});
+   },Promise.resolve()).then(function(){return out;});
+  }
+  holder.innerHTML='';
+  reader13(holder,{sections:sections,bmKey:'mirath13_raheeq_bm',getParas:getParas,
+   note:'الرحيق المختوم للشيخ صفي الرحمن المباركفوري، فصول مرتبة بترتيب الكتاب نفسه من أوله لآخره. اختر الفصل من الفهرس وامشِ بالسابق والتالي، والتطبيق بيحفظ مكانك.'});
+ }
+ function infoFor(id){
+  return getJson13('https://api.turath.io/book?include=indexes&ver=3&id='+id,prog,'الرحيق المختوم').then(function(info){
+   var heads=heads13(info,[]),seen={},uniq=[];
+   heads.forEach(function(h){var k=h.page+'|'+h.title;if(!seen[k]&&h.page>0){seen[k]=1;uniq.push(h);}});
+   uniq.sort(function(a,b){return a.page-b.page;});
+   if(uniq.length<10)throw new Error('noindex');
+   s('mirath13_raheeq_heads',{id:id,heads:uniq});
+   return uniq;
+  });
+ }
+ var cachedHeads=g('mirath13_raheeq_heads',null);
+ if(cachedHeads&&cachedHeads.heads&&cachedHeads.heads.length>10){
+  showBook(cachedHeads.id,cachedHeads.heads);
+  return;
+ }
+ infoFor(9820).then(function(uniq){showBook(9820,uniq);}).catch(function(){

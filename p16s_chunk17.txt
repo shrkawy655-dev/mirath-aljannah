@@ -1,0 +1,32 @@
+   if(t==='ميراث الجنة 8.7'||t==='ميراث الجنة 8.6'||t==='ميراث الجنة 8.5')els[i].textContent='ميراث الجنة 8.8';
+  }
+ }catch(e){}
+}
+function banner16(){
+ if(g('mirath16_seen',0))return;
+ s('mirath16_seen',1);
+ var b=el('div');b.style.cssText='position:fixed;top:14px;left:12px;right:12px;z-index:10003;max-width:600px;margin:0 auto;background:linear-gradient(145deg,#0e6b4f,#06231a);color:#fff;border:2px solid #b98a2f;border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:sans-serif;direction:rtl;text-align:center';
+ var h=el('div',null,'✅ التطبيق اترتب من الأول');
+ h.style.cssText='font-size:19px;font-weight:900;color:#ffe9a8';b.appendChild(h);
+ var tx=el('div',null,'فوق خالص الساعة والتاريخ الميلادي والهجري ومواعيد الصلاة، وتحتها بحث عام عن أي حاجة، وبعدين الأقسام تحت بعضها: القرآن، يوم الجمعة، الأذكار، القصص، المواقيت. وفي المصحف بالصوت تقدر تحدد من آية لآية، ورجعت وقفت هنا، والذكر كل نص ساعة والتطبيق مقفول من قسم المواقيت.');
+ tx.style.cssText='margin-top:6px;font-size:15px;line-height:1.8;font-weight:700';b.appendChild(tx);
+ var ok=el('button',null,'تمام');ok.style.cssText='margin-top:12px;width:100%;background:#ffd76a;color:#123;border:0;border-radius:12px;padding:11px 6px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit';
+ ok.onclick=function(){b.remove();};b.appendChild(ok);
+ document.body.appendChild(b);
+}
+function start16(){
+ wrapSchedule16();
+ watchOverlays16();
+ var tries=0;
+ var iv=setInterval(function(){
+  tries++;
+  var hub=document.getElementById('mirath15-hub-row');
+  if(hub&&built16)hub.style.display='none';
+  if(buildSections16()||tries>40)clearInterval(iv);
+ },700);
+ badge16();setInterval(badge16,2500);
+ setTimeout(reschedule16,2500);
+ setInterval(reschedule16,300000);
+ setTimeout(banner16,4000);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start16);else start16();

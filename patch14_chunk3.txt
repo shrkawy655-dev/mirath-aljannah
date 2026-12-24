@@ -1,0 +1,83 @@
+  diag.textContent=r.ok?'✅ اتظبطت '+ar(r.events.length)+' منبه على الموبايل. أقرب منبه: '+(r.events[0]?r.events[0].title+' — '+fmtTime14(r.events[0].at):'—')
+   :'⚠️ النسخة دي مفيهاش منبهات موبايل، افتح التطبيق المثبت نفسه.';
+ };
+ row1.appendChild(permBtn);row1.appendChild(setBtn);body.appendChild(row1);
+ var testBtn=el('button','miro-row-btn','٣) ابعت تنبيه تجريبي بعد ١٥ ثانية');
+ testBtn.style.width='100%';testBtn.style.marginTop='10px';
+ testBtn.onclick=function(){
+  var r=scheduleAll14(15);
+  diag.textContent=r.ok?'🔔 اتبعت. اقفل التطبيق خالص دلوقتي واستنى ١٥ ثانية، هيوصلك التنبيه وانت قافله. لو موصلش، اعمل خطوات إعدادات الموبايل اللي تحت.'
+   :'⚠️ التنبيه التجريبي محتاج التطبيق المثبت.';
+ };
+ body.appendChild(testBtn);
+ body.appendChild(el('div','mirath8-note','خطوات إعدادات الموبايل، تتعمل مرة واحدة بس. علّم على اللي عملته:'));
+ var checks=g('mirath14_checks',{});
+ [['notif','إعدادات الموبايل ← التطبيقات ← ميراث الجنة ← الإشعارات ← سماح'],
+  ['alarm','نفس المكان ← المنبهات والتذكيرات ← سماح (لو موجودة)'],
+  ['battery','نفس المكان ← البطارية ← بدون قيود، عشان الموبايل ما يقفلش المنبهات'],
+  ['lock','اقفل التطبيق من الشاشات المفتوحة وجرب التنبيه التجريبي تاني']
+ ].forEach(function(item){
+  var lab=el('label','m14-check');
+  var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!checks[item[0]];
+  cb.onchange=function(){checks[item[0]]=cb.checked;s('mirath14_checks',checks);};
+  lab.appendChild(cb);lab.appendChild(el('span',null,item[1]));
+  body.appendChild(lab);
+ });
+ body.appendChild(el('div','mirath8-note','منبهك الخاص، بيكرر كل يوم:'));
+ var timeIn=el('input','mirath8-input');timeIn.type='time';body.appendChild(timeIn);
+ var labelIn=el('input','mirath8-input');labelIn.type='text';labelIn.placeholder='اسم المنبه، زي: أذكار الصباح';body.appendChild(labelIn);
+ var addBtn=el('button','miro-row-btn','➕ ضيف المنبه');
+ addBtn.style.width='100%';addBtn.style.marginTop='10px';
+ var list=el('div');body.appendChild(addBtn);body.appendChild(list);
+ function renderAlarms(){
+  list.innerHTML='';
+  var alarms=g('mirath14_alarms',[]);
+  if(!alarms.length){list.appendChild(el('div','mirath8-note','لسه ما ضفتش منبهات خاصة.'));return;}
+  alarms.forEach(function(a,idx){
+   var row=el('div','m14-alarm');
+   row.appendChild(el('span',null,'⏰ '+ar(a.time)+' — '+(a.label||'منبه')));
+   var del=el('button',null,'امسح');
+   del.onclick=function(){
+    var arr=g('mirath14_alarms',[]);arr.splice(idx,1);s('mirath14_alarms',arr);
+    scheduleAll14(0);renderAlarms();refreshDiag();
+   };
+   row.appendChild(del);list.appendChild(row);
+  });
+ }
+ addBtn.onclick=function(){
+  if(!timeIn.value){diag.textContent='اختار وقت المنبه الأول.';return;}
+  var arr=g('mirath14_alarms',[]);
+  arr.push({time:timeIn.value,label:labelIn.value.trim()||'منبه'});
+  s('mirath14_alarms',arr);labelIn.value='';
+  scheduleAll14(0);renderAlarms();refreshDiag();
+  diag.textContent='✅ اتضاف المنبه واتظبط على الموبايل، هيكرر كل يوم في نفس الوقت.';
+ };
+ renderAlarms();
+}
+document.addEventListener('click',function(e){
+ var b=e.target;
+ while(b&&b.tagName!=='BUTTON')b=b.parentNode;
+ if(!b)return;
+ if(b.id==='mirath79-enable'||(b.textContent||'').indexOf('فعّل التنبيهات')>-1){
+  e.preventDefault();e.stopPropagation();openAlarms14();
+ }
+},true);
+function ensureAlarmBtn(){
+ var tools=document.getElementById('miro-home-tools');if(!tools)return;
+ if(document.getElementById('m14-alarms-btn'))return;
+ var row=el('div','miro-row');
+ var b=el('button','miro-row-btn','⏰ المنبهات والإشعارات');b.id='m14-alarms-btn';
+ b.style.cssText='background:linear-gradient(145deg,#0e6b4f,#06231a);color:#ffe9a8;border:2px solid #b98a2f;font-size:17px;padding:14px 4px;width:100%';
+ b.onclick=openAlarms14;
+ row.appendChild(b);tools.appendChild(row);
+}
+ensureAlarmBtn();setInterval(ensureAlarmBtn,1500);
+function badge14(){
+ var els=document.querySelectorAll('div,span,p');
+ for(var i=0;i<els.length;i++){
+  var tx=(els[i].textContent||'').trim();
+  if(tx==='ميراث الجنة 8.5'||tx==='ميراث الجنة 8.4')els[i].textContent='ميراث الجنة 8.6';
+ }
+}
+badge14();setInterval(badge14,1500);
+}catch(e){}})();

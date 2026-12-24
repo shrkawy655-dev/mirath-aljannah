@@ -1,0 +1,87 @@
+  var sec=sections[cur];holder.innerHTML='';
+  var card=el('div','mirath7-reader-card');
+  card.appendChild(el('h3',null,sec.title));
+  var tx=el('div','m11-text');tx.style.fontSize=font+'px';
+  card.appendChild(tx);holder.appendChild(card);
+  function fill(paras){
+   tx.innerHTML='';
+   if(!paras||!paras.length){tx.appendChild(el('p',null,'النص غير متاح هنا، جرّب الفصل اللي بعده.'));return;}
+   paras.forEach(function(p){if(p&&p.trim())tx.appendChild(el('p',null,p.trim()));});
+  }
+  if(sec.paras)fill(sec.paras);
+  else{tx.appendChild(el('p',null,'جاري تحميل الفصل…'));opts.getParas(cur).then(fill).catch(function(){fill(null);});}
+  var nav=el('div','m11-nav');
+  var prev=el('button','miro-row-btn','⬅ السابق');prev.disabled=cur===0;prev.onclick=function(){show(cur-1);};
+  var pos=el('button','miro-row-btn',ar(cur+1)+' / '+ar(sections.length));pos.onclick=function(){toc.scrollIntoView({behavior:'smooth'});};
+  var next=el('button','miro-row-btn','التالي ➡');next.disabled=cur===sections.length-1;next.onclick=function(){show(cur+1);};
+  nav.appendChild(next);nav.appendChild(pos);nav.appendChild(prev);holder.appendChild(nav);
+  card.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ renderToc();show(cur);
+}
+/* ---------- Riyad as-Salihin: exact book order (OpenITI / Shamela text) ---------- */
+function parseRiyadText(t){
+ var end=t.indexOf('#META#Header#End#');if(end>-1)t=t.slice(end+16);
+ var lines=t.split(/\n/),sections=[],cur=null;
+ function clean(x){
+  return x.replace(/PageV\d+P\d+/g,' ').replace(/ms\d+/g,' ').replace(/@\w+@/g,' ')
+   .replace(/\$\$?/g,' ').replace(/~~/g,' ').replace(/\s+/g,' ').trim();
+ }
+ lines.forEach(function(line){
+  var h=line.match(/^#{2,}\s*(\|+)\s*(.*)$/);
+  if(h){
+   var title=clean(h[2].replace(/\|+$/,''));
+   if(!title)return;
+   var level=/^كتاب/.test(title)?1:(/^باب/.test(title)||/^[٠-٩0-9]+\s*[-–]?\s*باب/.test(title)?2:3);
+   cur={title:title,level:level,paras:[]};sections.push(cur);return;
+  }
+  var txt=line.replace(/^#\s?/,'');
+  txt=clean(txt);
+  if(!txt)return;
+  if(!cur){cur={title:'مقدمة المؤلف',level:1,paras:[]};sections.push(cur);}
+  cur.paras.push(txt);
+ });
+ sections=sections.filter(function(sec){return sec.paras.length||sec.level<3;});
+ return sections.length>50?sections:null;
+}
+function openRiyad11(){
+ var body=overlay('📚 رياض الصالحين');
+ var holder=el('div');body.appendChild(holder);
+ holder.appendChild(el('div','mirath8-note','جاري تحميل الكتاب مرتب زي الكتاب نفسه: كتاب المقدمات، باب الإخلاص…'));
+ var urls=[
+  'https://cdn.jsdelivr.net/gh/openiti/release@master/data/0676Nawawi/0676Nawawi.RiyadSalihin/0676Nawawi.RiyadSalihin.Shamela0012014-ara1.mARkdown',
+  'https://raw.githubusercontent.com/openiti/release/master/data/0676Nawawi/0676Nawawi.RiyadSalihin/0676Nawawi.RiyadSalihin.Shamela0012014-ara1.mARkdown'
+ ];
+ function done(text){
+  var sections=parseRiyadText(text);
+  if(!sections)throw new Error('parse');
+  holder.innerHTML='';
+  reader(holder,{sections:sections,bmKey:'mirath11_riyad_bm',
+   note:'رياض الصالحين للإمام النووي، مرتب بترتيب الكتاب نفسه: الكتب ثم الأبواب، وكل باب بآياته وأحاديثه. اختر من الفهرس أو امشِ بالسابق والتالي.'});
+ }
+ idbGet('riyad11').then(function(cached){
+  if(cached){try{done(cached);return;}catch(e){}}
+  fetchFirst(urls).then(function(t){idbSet('riyad11',t);done(t);}).catch(function(){
+   holder.innerHTML='';
+   holder.appendChild(el('div','mirath8-note','الكتاب محتاج نت أول مرة عشان يتحمل ويتحفظ جوه التطبيق.'));
+   var r=el('button','miro-row-btn','🔄 حاول تاني');r.style.width='100%';r.onclick=openRiyad11;holder.appendChild(r);
+  });
+ });
+}
+/* ---------- Ar-Raheeq Al-Makhtum: chapters in book order (Turath text) ---------- */
+function stripHtml(x){
+ var d=document.createElement('div');d.innerHTML=String(x||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n');
+ return (d.textContent||'').replace(/\u00a0/g,' ');
+}
+function collectHeadings(node,out){
+ if(!node)return out;
+ if(Array.isArray(node)){node.forEach(function(n){collectHeadings(n,out);});return out;}
+ if(typeof node==='object'){
+  var title=node.title||node.name||node.heading||node.text;
+  var page=node.page!=null?node.page:(node.pg!=null?node.pg:node.page_number);
+  if(title&&page!=null&&String(title).length<160)out.push({title:String(title).trim(),page:parseInt(page,10)});
+  ['headings','indexes','index','children','data','items'].forEach(function(k){if(node[k])collectHeadings(node[k],out);});
+ }
+ return out;
+}
+function turathJson(url){

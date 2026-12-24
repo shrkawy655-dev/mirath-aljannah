@@ -1,0 +1,50 @@
+function jsonp15(url,ms){return new Promise(function(resolve,reject){var cb='__m15cb'+Math.floor(Math.random()*1e9),done=false;var sc=document.createElement('script');var timer=setTimeout(function(){finish(new Error('timeout'));},ms||25000);function finish(err,val){if(done)return;done=true;clearTimeout(timer);try{delete window[cb];}catch(e){window[cb]=null;}if(sc.parentNode)sc.parentNode.removeChild(sc);if(err)reject(err);else resolve(val);}window[cb]=function(v){finish(null,v);};sc.onerror=function(){finish(new Error('script'));};sc.src=url.replace('CB',cb);document.head.appendChild(sc);});}
+function fetchText15(url,ms){var opts={};if(window.AbortController){var ac=new AbortController();opts.signal=ac.signal;setTimeout(function(){try{ac.abort();}catch(e){}},ms||20000);}return fetch(url,opts).then(function(r){if(!r.ok)throw new Error('http');return r.text();});}
+function getText15(url,prog,label){
+ var enc=encodeURIComponent(url);
+ var tries=[
+  function(){return fetchText15(url,30000);},
+  function(){return jsonp15('https://api.allorigins.win/get?callback=CB&url='+enc,30000).then(function(j){if(!j||j.contents==null)throw new Error('empty');if(j.status&&j.status.http_code>=400)throw new Error('http');return j.contents;});},
+  function(){return jsonp15('https://proxy.corsfix.com/?url='+enc+'&callback=CB',30000).then(function(j){if(!j||j.body==null||j.status>=400)throw new Error('empty');return typeof j.body==='string'?j.body:JSON.stringify(j.body);});}
+ ];
+ var i=0;
+ return new Promise(function(resolve,reject){
+  (function next(){
+   if(i>=tries.length){reject(new Error('all'));return;}
+   if(prog)prog.textContent='جاري تحميل '+(label||'الكتاب')+'… محاولة '+ar(i+1)+' من '+ar(tries.length)+'، استنى شوية';
+   tries[i++]().then(function(t){if(!t||t.length<50)throw new Error('short');resolve(t);}).catch(next);
+  })();
+ });
+}
+function heads15(node,out){
+ if(!node)return out;
+ if(Array.isArray(node)){node.forEach(function(n){heads15(n,out);});return out;}
+ if(typeof node==='object'){
+  var title=node.title||node.name||node.heading;
+  var page=node.page!=null?node.page:(node.pg!=null?node.pg:node.page_number);
+  if(title&&page!=null&&String(title).length<160)out.push({title:String(title).trim(),page:parseInt(page,10)});
+  ['headings','indexes','index','children','data','items'].forEach(function(k){if(node[k])heads15(node[k],out);});
+ }
+ return out;
+}
+function longest15(node,best){
+ if(!node)return best;
+ if(typeof node==='string')return node.length>best.length?node:best;
+ if(Array.isArray(node)){node.forEach(function(n){best=longest15(n,best);});return best;}
+ if(typeof node==='object'){Object.keys(node).forEach(function(k){if(k==='name'||k==='title'||k==='author')return;best=longest15(node[k],best);});}
+ return best;
+}
+function strip15(x){var d=document.createElement('div');d.innerHTML=String(x||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n').replace(/<\/div>/gi,'\n');return (d.textContent||'').replace(/ /g,' ');}
+function openProphetsLong(){
+ var body=overlay15('📜 قصص الأنبياء');
+ var holder=el('div');body.appendChild(holder);
+ var prog=note15(holder,'جاري تحميل كتاب قصص الأنبياء لابن كثير كامل بفصوله…');
+ function fallback(){
+  holder.innerHTML='';
+  note15(holder,'قصص الأنبياء للحافظ ابن كثير، القراءة من المكتبة الشاملة، والتطبيق بيحفظ آخر صفحة وقفت عندها.');
+  var page=g('mirath15_prophets_page',1);
+  var label=note15(holder,'');
+  var frame=document.createElement('iframe');frame.className='m78-frame';holder.appendChild(frame);
+  function go(p){page=Math.max(1,p);s('mirath15_prophets_page',page);label.textContent='صفحة '+ar(page);frame.src='https://shamela.ws/book/932/'+page;}
+  var nav=el('div','m15-nav');holder.appendChild(nav);
+  var prev=el('button','miro-row-btn','◀ الصفحة اللي قبلها');prev.onclick=function(){go(page-1);};

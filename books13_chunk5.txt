@@ -1,0 +1,53 @@
+  var q=encodeURIComponent('الرحيق المختوم');
+  var urls=['https://api.turath.io/search?query='+q,'https://api.turath.io/search?q='+q];
+  var i=0;
+  (function next(){
+   if(i>=urls.length){fallback();return;}
+   getJson13(urls[i++],prog,'الرحيق المختوم').then(function(j){
+    var found=[];
+    (function walk(node){
+     if(!node)return;
+     if(Array.isArray(node)){node.forEach(walk);return;}
+     if(typeof node==='object'){
+      var name=node.name||node.title||'';
+      if(node.id&&String(name).indexOf('الرحيق المختوم')>-1&&String(name).indexOf('زيادات')===-1)found.push(node);
+      Object.keys(node).forEach(function(k){walk(node[k]);});
+     }
+    })(j);
+    if(!found.length)throw new Error('none');
+    found.sort(function(a,b){
+     var pa=a.pages||0,pb=b.pages||0;
+     return Math.abs(pa-452)-Math.abs(pb-452);
+    });
+    var id=found[0].id;
+    return infoFor(id).then(function(uniq){showBook(id,uniq);});
+   }).catch(next);
+  })();
+ });
+}
+document.addEventListener('click',function(e){
+ var b=e.target;
+ while(b&&b.tagName!=='BUTTON')b=b.parentNode;
+ if(!b||String(b.className).indexOf('miro-row-btn')===-1)return;
+ var t=b.textContent||'';
+ if(t.indexOf('رياض الصالحين')>-1){e.preventDefault();e.stopPropagation();openRiyad13();}
+ else if(t.indexOf('الرحيق المختوم')>-1){e.preventDefault();e.stopPropagation();openRaheeq13();}
+},true);
+function badge13(){
+ var els=document.querySelectorAll('div,span,p');
+ for(var i=0;i<els.length;i++){
+  var tx=(els[i].textContent||'').trim();
+  if(tx==='ميراث الجنة 8.4'||tx==='ميراث الجنة 8.3')els[i].textContent='ميراث الجنة 8.5';
+ }
+}
+badge13();setInterval(badge13,1500);
+setTimeout(function(){
+ var old=document.querySelector('.m12-overlay');
+ if(!old)return;
+ var title=old.querySelector('.miro-panel-title');
+ var t=title?title.textContent:'';
+ old.remove();
+ if(t.indexOf('رياض')>-1)openRiyad13();
+ else if(t.indexOf('الرحيق')>-1)openRaheeq13();
+},600);
+}catch(e){}})();

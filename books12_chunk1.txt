@@ -1,0 +1,66 @@
+(function(){try{
+if(window.__mBooks12)return;window.__mBooks12=1;
+function g(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function s(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
+function norm(x){return (x||'').replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');}
+function overlay12(title){
+ var old=document.querySelector('.m12-overlay');if(old)old.remove();
+ var ov=el('div','miro-overlay m12-overlay'),panel=el('div','miro-panel'),head=el('div','miro-panel-head');
+ head.appendChild(el('div','miro-panel-title',title));
+ var close=el('button','miro-close','✕');close.onclick=function(){ov.remove();};head.appendChild(close);
+ panel.appendChild(head);var body=el('div');panel.appendChild(body);ov.appendChild(panel);
+ ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+ document.body.appendChild(ov);return body;
+}
+function idbGet(key){return new Promise(function(res){try{var r=indexedDB.open('mirath-books',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){var q=r.result.transaction('kv','readonly').objectStore('kv').get(key);q.onsuccess=function(){res(q.result||null);};q.onerror=function(){res(null);};};r.onerror=function(){res(null);};}catch(e){res(null);}});}
+function idbSet(key,val){try{var r=indexedDB.open('mirath-books',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){r.result.transaction('kv','readwrite').objectStore('kv').put(val,key);};}catch(e){}}
+function reader12(body,opts){
+ var sections=opts.sections,cur=g(opts.bmKey,0);if(cur<0||cur>=sections.length)cur=0;
+ var font=g('mirath11_font',19);
+ body.appendChild(el('div','mirath8-note',opts.note));
+ var input=el('input','mirath8-input');input.type='text';input.placeholder='ابحث في فهرس الكتاب…';body.appendChild(input);
+ var toc=el('div','m11-toc');body.appendChild(toc);
+ var tools=el('div','m11-tools');
+ var bmBtn=el('button','miro-row-btn','📌 أكمل من حيث وقفت');
+ var plus=el('button','miro-row-btn','أ+');var minus=el('button','miro-row-btn','أ-');
+ tools.appendChild(bmBtn);tools.appendChild(plus);tools.appendChild(minus);body.appendChild(tools);
+ var holder=el('div');body.appendChild(holder);
+ function renderToc(){
+  var q=norm(input.value);toc.innerHTML='';
+  sections.forEach(function(sec,i){
+   if(q&&norm(sec.title).indexOf(q)===-1)return;
+   var b=el('button','m11-l'+(sec.level||2),sec.title);
+   b.onclick=function(){show(i);};
+   toc.appendChild(b);
+  });
+  if(!toc.children.length)toc.appendChild(el('div','mirath8-note','لا توجد نتائج في الفهرس.'));
+ }
+ input.oninput=renderToc;
+ plus.onclick=function(){font=Math.min(28,font+1);s('mirath11_font',font);show(cur);};
+ minus.onclick=function(){font=Math.max(15,font-1);s('mirath11_font',font);show(cur);};
+ bmBtn.onclick=function(){show(g(opts.bmKey,0));};
+ function show(i){
+  cur=Math.max(0,Math.min(sections.length-1,i));s(opts.bmKey,cur);
+  var sec=sections[cur];holder.innerHTML='';
+  var card=el('div','mirath7-reader-card');
+  card.appendChild(el('h3',null,sec.title));
+  var tx=el('div','m11-text');tx.style.fontSize=font+'px';
+  card.appendChild(tx);holder.appendChild(card);
+  function fill(paras){
+   tx.innerHTML='';
+   if(!paras||!paras.length){tx.appendChild(el('p',null,'النص غير متاح هنا، جرّب اللي بعده.'));return;}
+   paras.forEach(function(p){if(p&&p.trim())tx.appendChild(el('p',null,p.trim()));});
+  }
+  if(sec.paras)fill(sec.paras);
+  else{tx.appendChild(el('p',null,'جاري تحميل الفصل…'));opts.getParas(cur).then(fill).catch(function(){fill(null);});}
+  var nav=el('div','m11-nav');
+  var prev=el('button','miro-row-btn','⬅ السابق');prev.disabled=cur===0;prev.onclick=function(){show(cur-1);};
+  var pos=el('button','miro-row-btn',ar(cur+1)+' / '+ar(sections.length));pos.onclick=function(){toc.scrollIntoView({behavior:'smooth'});};
+  var next=el('button','miro-row-btn','التالي ➡');next.disabled=cur===sections.length-1;next.onclick=function(){show(cur+1);};
+  nav.appendChild(next);nav.appendChild(pos);nav.appendChild(prev);holder.appendChild(nav);
+  card.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ renderToc();show(cur);
+}

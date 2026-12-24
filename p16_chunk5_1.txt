@@ -1,0 +1,68 @@
+  status.textContent=cfg.on?('✅ شغال: كل '+ar(cfg.mins)+' دقيقة'):'⛔ مقفول دلوقتي';
+ }
+ paint();
+ var toggle=big16(body,cfg.on?'⛔ اقفل الذكر':'✅ شغّل الذكر',function(){
+  cfg.on=cfg.on?0:1;s('mirath16_dhikr',cfg);
+  toggle.textContent=cfg.on?'⛔ اقفل الذكر':'✅ شغّل الذكر';
+  paint();reschedule16();
+ });
+ var sel=el('select','miro-select');
+ [[15,'كل ربع ساعة'],[30,'كل نص ساعة'],[60,'كل ساعة']].forEach(function(r){
+  var o=el('option',null,r[1]);o.value=r[0];if(r[0]===cfg.mins)o.selected=true;sel.appendChild(o);
+ });
+ sel.onchange=function(){cfg.mins=parseInt(sel.value,10);s('mirath16_dhikr',cfg);paint();reschedule16();};
+ body.appendChild(sel);
+ big16(body,'🧪 جرّب بعد دقيقة واقفل التطبيق',function(){
+  testAt16=Date.now()+60000;
+  cfg.on=1;s('mirath16_dhikr',cfg);paint();reschedule16();
+  status.textContent='🧪 تمام، اقفل التطبيق دلوقتي خالص واستنى دقيقة، هتسمع: اللهم صل وسلم على نبينا محمد ﷺ';
+ });
+ big16(body,'▶️ اسمع الصوت دلوقتي',function(){
+  stop16();audio16=new Audio(PHRASES16[0].u);
+  var p=audio16.play();if(p&&p.catch)p.catch(function(){status.textContent='الصوت محتاج نت أول مرة.';});
+ });
+ note16(body,'مهم عشان يشتغل والتطبيق مقفول: ما تقفلش التطبيق بالقوة من إعدادات الهاتف، واسمح له بالإشعارات والتشغيل في الخلفية، وشيل عنه تقييد البطارية من إعدادات البطارية. وافتح التطبيق مرة كل يومين عشان يجدد مواعيد الذكر والأذان.');
+}
+
+/* ---------- Top header: clock, dates, prayer times, search ---------- */
+var st2=el('style');st2.textContent=
+'.m16-top{margin-top:12px;border:2px solid #b98a2f;border-radius:20px;padding:16px 14px;background:linear-gradient(145deg,#0e6b4f,#06231a);color:#fff;text-align:center}'+
+'.m16-clock{font-size:40px;font-weight:900;color:#ffe9a8;line-height:1.3}'+
+'.m16-date{font-size:16px;font-weight:800;line-height:1.9;color:#eafff3}'+
+'.m16-next{margin-top:8px;font-size:17px;font-weight:900;color:#ffd76a;line-height:1.8}'+
+'.m16-prayers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}'+
+'.m16-prayer{background:rgba(255,255,255,.12);border:1px solid rgba(255,233,168,.55);border-radius:12px;padding:7px 10px;font-size:14px;font-weight:900;line-height:1.7}'+
+'.m16-prayer.next{background:#ffd76a;color:#123}'+
+'.m16-search{margin-top:12px}'+
+'.m16-search input{width:100%;box-sizing:border-box;border:2px solid #b98a2f;border-radius:16px;padding:15px 14px;font-size:17px;font-weight:800;font-family:inherit;background:#fffdf4;color:#07392a}'+
+'.m16-results{margin-top:4px}';
+document.head.appendChild(st2);
+var searchIndex16=[];
+function prayerEvents16(){
+ try{
+  if(window.__mirath10&&window.__mirath10.buildEvents){
+   var ev=window.__mirath10.buildEvents(3)||[];
+   return ev.filter(function(e){return e&&e.sound&&e.at>Date.now()-12*3600000;}).sort(function(a,b){return a.at-b.at;});
+  }
+ }catch(e){}
+ return [];
+}
+function fmtTime16(t){
+ var d=new Date(t),h=d.getHours(),m=d.getMinutes();
+ var ap=h<12?'صباحا':'مساء';var hh=h%12;if(hh===0)hh=12;
+ return ar(hh)+':'+ar(m<10?'0'+m:m)+' '+ap;
+}
+function buildTop16(tools){
+ if(document.getElementById('mirath16-top'))return;
+ var top=el('div','m16-top');top.id='mirath16-top';
+ var clock=el('div','m16-clock','--:--');
+ var date=el('div','m16-date','');
+ var next=el('div','m16-next','');
+ var prayers=el('div','m16-prayers');
+ top.appendChild(clock);top.appendChild(date);top.appendChild(next);top.appendChild(prayers);
+ var searchWrap=el('div','m16-search');searchWrap.id='mirath16-search';
+ var input=document.createElement('input');input.type='text';
+ input.placeholder='🔍 ابحث عن أي حاجة في التطبيق…';
+ var results=el('div','m16-results');
+ searchWrap.appendChild(input);searchWrap.appendChild(results);
+ if(tools.firstChild){tools.insertBefore(searchWrap,tools.firstChild);tools.insertBefore(top,searchWrap);}

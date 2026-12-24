@@ -1,0 +1,7 @@
+  if(!btns[i].dataset.m11q&&t.indexOf('الرحيق المختوم')>-1){btns[i].dataset.m11q='1';btns[i].onclick=openRaheeq11;}
+ }
+}
+function badge11(){var els=document.querySelectorAll('div,span,p');for(var i=0;i<els.length;i++){var tx=(els[i].textContent||'').trim();if(tx==='ميراث الجنة 8.2'||tx==='ميراث الجنة 8.1'||tx==='ميراث الجنة 8.0')els[i].textContent='ميراث الجنة 8.3';}}
+hook11();badge11();setInterval(function(){hook11();badge11();},1200);
+if(!g('mirath11_seen',0)){s('mirath11_seen',1);setTimeout(function(){var b=el('div');b.style.cssText='position:fixed;top:14px;left:12px;right:12px;z-index:10003;max-width:600px;margin:0 auto;background:linear-gradient(145deg,#0e6b4f,#06231a);color:#fff;border:2px solid #b98a2f;border-radius:18px;padding:14px;font-family:sans-serif;direction:rtl;text-align:center';b.innerHTML='<div style="font-size:19px;font-weight:900;color:#ffe9a8">✅ وصل تحديث الكتب</div><div style="margin-top:6px;font-size:15px;line-height:1.8;font-weight:700">رياض الصالحين بقى مرتب زي الكتاب نفسه بالكتب والأبواب، والرحيق المختوم فصول مرتبة. دوس على أي كتاب في الرئيسية وجرّب.</div>';var ok=el('button',null,'تمام');ok.style.cssText='margin-top:10px;background:#ffd76a;color:#123;border:0;border-radius:12px;padding:10px 28px;font-size:16px;font-weight:900';ok.onclick=function(){b.remove();};b.appendChild(ok);document.body.appendChild(b);},3000);}
+}catch(e){}})();

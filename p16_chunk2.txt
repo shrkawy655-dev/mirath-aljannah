@@ -1,0 +1,73 @@
+  if(!selStart)info.textContent='دوس على أول آية، وبعدين دوس على آخر آية، كده حددت من كذا لكذا.';
+  else if(!selEnd)info.textContent='حددت البداية: الآية '+ar(selStart)+'، دوس دلوقتي على آخر آية عايزها.';
+  else info.textContent='✅ محدد من الآية '+ar(selStart)+' إلى الآية '+ar(selEnd)+' ('+ar(selEnd-selStart+1)+' آيات). دوس اسمع المحدد.';
+ }
+ function playRange(reps){
+  if(!selStart){info.textContent='حدد الأول: دوس على أول آية وبعدين آخر آية.';return;}
+  var from=selStart,to=selEnd||selStart,token=++playToken16;
+  var dir=g('mirath78_reciter','Husary_128kbps');
+  function playOne(a,rep){
+   if(token!==playToken16)return;
+   if(a>to){
+    if(loop){playOne(from,rep);return;}
+    if(rep>1){playOne(from,rep-1);return;}
+    Object.keys(spans).forEach(function(k){spans[k].classList.remove('m16-playing');});
+    return;
+   }
+   Object.keys(spans).forEach(function(k){spans[k].classList.toggle('m16-playing',parseInt(k,10)===a);});
+   if(spans[a])spans[a].scrollIntoView({behavior:'smooth',block:'center'});
+   audio16=new Audio('https://everyayah.com/data/'+dir+'/'+pad3(n)+pad3(a)+'.mp3');
+   audio16.onended=function(){playOne(a+1,rep);};
+   audio16.onerror=function(){playOne(a+1,rep);};
+   var p=audio16.play();if(p&&p.catch)p.catch(function(){});
+  }
+  playOne(from,reps);
+ }
+ playBtn.onclick=function(){playRange(1);};
+ repBtn.onclick=function(){playRange(3);};
+ loopBtn.onclick=function(){loop=!loop;loopBtn.textContent='🔁 تكرار مستمر: '+(loop?'شغال':'مقفول');if(loop)playRange(1);else stop16();};
+ stopBtn.onclick=function(){stop16();Object.keys(spans).forEach(function(k){spans[k].classList.remove('m16-playing');});};
+ bmBtn.onclick=function(){
+  var a=selStart||focusAyah||1;
+  s('mirath16_mushaf_bm',{s:n,a:a});
+  info.textContent='📌 اتحفظت: وقفت هنا عند سورة '+su.name+' آية '+ar(a)+'. هتلاقيها في أول قسم القرآن.';
+ };
+ clearBtn.onclick=function(){stop16();selStart=0;selEnd=0;paint();};
+ function render(data){
+  holder.innerHTML='';spans={};
+  var card=el('div','mirath7-reader-card');
+  card.appendChild(el('h3',null,'سورة '+su.name));
+  var tx=el('div','m15-text');tx.style.fontSize='21px';card.appendChild(tx);
+  holder.appendChild(card);
+  (data.ayahs||[]).forEach(function(a){
+   var t=String(a.text||'');
+   if(a.numberInSurah===1&&n!==1&&n!==9)t=t.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\s*/,'');
+   var span=el('span','m16-ayah',t+' ');
+   span.appendChild(el('span','m15-num','﴿'+ar(a.numberInSurah)+'﴾ '));
+   spans[a.numberInSurah]=span;
+   (function(an){span.onclick=function(){
+    if(!selStart||selEnd){selStart=an;selEnd=0;}
+    else if(an>=selStart){selEnd=an;}
+    else{selEnd=selStart;selStart=an;}
+    paint();
+   };})(a.numberInSurah);
+   tx.appendChild(span);
+  });
+  paint();
+  if(focusAyah&&spans[focusAyah])setTimeout(function(){spans[focusAyah].scrollIntoView({behavior:'smooth',block:'center'});},350);
+ }
+ var key='mirath_surah_v64_'+n,cached=g(key,null);
+ if(cached&&cached.ayahs){render(cached);return;}
+ note16(holder,'جاري تحميل السورة…');
+ fetch('https://api.alquran.cloud/v1/surah/'+n+'/quran-simple')
+  .then(function(r){return r.json();})
+  .then(function(j){if(j&&j.data){try{s(key,j.data);}catch(e){}render(j.data);}else{holder.innerHTML='';note16(holder,'حصلت مشكلة، حاول تاني.');}})
+  .catch(function(){holder.innerHTML='';note16(holder,'السورة محتاجة نت أول مرة عشان تتحمل وتتحفظ.');});
+}
+
+/* ---------- Friday section ---------- */
+var FRIDAY16=[
+['قراءة سورة الكهف','من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين.'],
+['الغسل','غسل يوم الجمعة واجب على كل محتلم، وهو من آكد السنن قبل الذهاب للصلاة.'],
+['التطيب والسواك','يتطيب بأطيب ما يجد، ويستاك، ويقص أظفاره ويحسن هيئته.'],
+['لبس أحسن الثياب','يلبس أحسن ثيابه، والأبيض أفضل، ويتزين للجمعة.'],

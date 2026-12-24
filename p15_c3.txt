@@ -1,0 +1,49 @@
+  var text=el('div','m15-aqsa-text');text.style.fontSize=font+'px';pg.appendChild(text);
+  var last=0;
+  ayahs.forEach(function(a){
+   if(a.surah.number!==last){
+    last=a.surah.number;
+    if(a.numberInSurah===1){
+     text.appendChild(el('div','m15-surah','سورة '+a.surah.name.replace('سورة ','')));
+     if(a.surah.number!==1&&a.surah.number!==9)text.appendChild(el('div','m15-basmala','بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ'));
+    }
+   }
+   var t=String(a.text||'').replace(/﻿/g,'');
+   if(a.numberInSurah===1&&a.surah.number!==1&&a.surah.number!==9)t=t.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\s*/,'');
+   var span=el('span','m15-ayah'+(hide?' m15-hide':''),t+' ');
+   span.appendChild(el('span','m15-num','﴿'+ar(a.numberInSurah)+'﴾ '));
+   (function(sn,an,sp){sp.onclick=function(){if(hide&&sp.classList.contains('m15-hide')){sp.classList.remove('m15-hide');return;}ayahSheet15(sn,an);};})(a.surah.number,a.numberInSurah,span);
+   text.appendChild(span);
+  });
+  pg.appendChild(el('div','m15-foot','🕌 '+ar(page)));
+  wrap.appendChild(pg);
+ }
+ function load(p){
+  page=Math.max(1,Math.min(604,p));s('mirath15_aqsa_page',page);
+  var key='mirath6_pg_quran-uthmani_'+page,cached=g(key,null);
+  if(cached){render(cached);preload(page+1);preload(page-1);return;}
+  wrap.innerHTML='';note15(wrap,'جاري تحميل صفحة '+ar(page)+'…');
+  fetch('https://api.alquran.cloud/v1/page/'+page+'/quran-uthmani')
+   .then(function(r){return r.json();})
+   .then(function(j){if(j&&j.data){try{s(key,j.data);}catch(e){}render(j.data);}else wrap.innerHTML='حصلت مشكلة، حاول تاني.';})
+   .catch(function(){wrap.innerHTML='';note15(wrap,'الصفحة محتاجة نت أول مرة عشان تتحمل وتتحفظ.');});
+ }
+ function preload(p){
+  if(p<1||p>604)return;var key='mirath6_pg_quran-uthmani_'+p;if(g(key,null))return;
+  fetch('https://api.alquran.cloud/v1/page/'+p+'/quran-uthmani').then(function(r){return r.json();}).then(function(j){if(j&&j.data)try{s(key,j.data);}catch(e){}}).catch(function(){});
+ }
+ minus.onclick=function(){font=Math.max(19,font-2);s('mirath15_aqsa_font',font);load(page);};
+ plus.onclick=function(){font=Math.min(34,font+2);s('mirath15_aqsa_font',font);load(page);};
+ hid.onclick=function(){hide=hide?0:1;s('mirath15_aqsa_hide',hide);hid.textContent=hide?'👁️ إظهار النص':'🙈 إخفاء للتحفيظ';load(page);};
+ prev.onclick=function(){load(page-1);};
+ next.onclick=function(){load(page+1);};
+ go.onclick=function(){var p=parseInt(jump.value,10);if(p)load(p);};
+ var sx=0,sy=0;
+ wrap.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+ wrap.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4){if(dx>0)load(page+1);else load(page-1);}},{passive:true});
+ load(page);
+}
+
+/* ---------- Qasas al-Anbiya Ibn Kathir, full book ---------- */
+function idbGet15(key){return new Promise(function(res){try{var r=indexedDB.open('mirath-books',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){var q=r.result.transaction('kv','readonly').objectStore('kv').get(key);q.onsuccess=function(){res(q.result||null);};q.onerror=function(){res(null);};};r.onerror=function(){res(null);};}catch(e){res(null);}});}
+function idbSet15(key,val){try{var r=indexedDB.open('mirath-books',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){r.result.transaction('kv','readwrite').objectStore('kv').put(val,key);};}catch(e){}}

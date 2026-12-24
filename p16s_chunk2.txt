@@ -1,0 +1,23 @@
+ var ov=document.querySelector('.m16-overlay');
+ if(!prev||!ov){closeOverlay16();return;}
+ ov.innerHTML='';
+ var panel=el('div','miro-panel'),head=el('div','miro-panel-head');
+ var back=el('button','miro-close','⬅ رجوع');
+ back.style.cssText='width:auto;padding:0 12px;font-size:15px;font-weight:900';
+ back.onclick=function(){if(screenStack16.length)goBack16();else closeOverlay16();};
+ head.appendChild(back);
+ head.appendChild(el('div','miro-panel-title',prev.title));
+ var close=el('button','miro-close','✕');close.onclick=function(){closeOverlay16();};head.appendChild(close);
+ panel.appendChild(head);panel.appendChild(prev.body);ov.appendChild(panel);
+ currentScreen16=prev;
+}
+function closeOverlay16(){
+ stop16();screenStack16=[];currentScreen16=null;
+ var ov=document.querySelector('.m16-overlay');if(ov)ov.remove();
+}
+function note16(body,text){var n=el('div','mirath8-note',text);body.appendChild(n);return n;}
+function big16(body,text,fn){var b=el('button','miro-row-btn',text);b.style.width='100%';b.style.marginTop='12px';b.onclick=fn;body.appendChild(b);return b;}
+function item16(body,text,fn){var b=el('button','m15-item',text);b.onclick=fn;body.appendChild(b);return b;}
+var audio16=null,playToken16=0;
+function stop16(){playToken16++;try{if(audio16){audio16.pause();audio16=null;}}catch(e){}}
+/* ---------- Mushaf with ayah range selection ---------- */

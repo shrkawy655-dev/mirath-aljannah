@@ -1,0 +1,78 @@
+ var acc=el('div','m16-acc');acc.id='mirath16-acc';
+ sections.forEach(function(sec,si){
+  var box=el('div','m16-sec');
+  var head=el('button','m16-head');
+  head.appendChild(el('span','m16-num',ar(si+1)));
+  var ht=el('span');
+  ht.appendChild(document.createTextNode(sec.title));
+  ht.appendChild(el('small',null,sec.sub));
+  head.appendChild(ht);
+  var arrow=el('span','m16-arrow','◀');head.appendChild(arrow);
+  var bodyEl=el('div','m16-body');
+  sec.items.forEach(function(it,ii){
+   var b=el('button','m16-item');
+   b.appendChild(el('span','m16-n',ar(ii+1)));
+   b.appendChild(document.createTextNode(it.text));
+   b.onclick=it.fn;
+   bodyEl.appendChild(b);
+  });
+  head.onclick=function(){
+   var wasOpen=box.classList.contains('open');
+   var all=acc.querySelectorAll('.m16-sec');
+   for(var k=0;k<all.length;k++){all[k].classList.remove('open');}
+   var arrows=acc.querySelectorAll('.m16-arrow');
+   for(var k2=0;k2<arrows.length;k2++){arrows[k2].textContent='◀';}
+   if(!wasOpen){box.classList.add('open');arrow.textContent='▼';}
+  };
+  box.appendChild(head);box.appendChild(bodyEl);acc.appendChild(box);
+ });
+ tools.insertBefore(acc,hub);
+ built16=true;
+ return true;
+}
+document.addEventListener('click',function(e){
+ var b=e.target;
+ while(b&&b.tagName!=='BUTTON')b=b.parentNode;
+ if(!b)return;
+ var t=b.textContent||'';
+ if(t.indexOf('المصحف بالصوت')>-1&&!b.closest('#mirath16-acc')&&!b.closest('.m16-results')){
+  e.preventDefault();e.stopPropagation();openMushaf16();
+ }
+},true);
+function badge16(){
+ try{
+  var els=document.querySelectorAll('div,span,p');
+  for(var i=0;i<els.length;i++){
+   var t=(els[i].textContent||'').trim();
+   if(t==='ميراث الجنة 8.7'||t==='ميراث الجنة 8.6'||t==='ميراث الجنة 8.5')els[i].textContent='ميراث الجنة 8.8';
+  }
+ }catch(e){}
+}
+function banner16(){
+ if(g('mirath16_seen',0))return;
+ s('mirath16_seen',1);
+ var b=el('div');b.style.cssText='position:fixed;top:14px;left:12px;right:12px;z-index:10003;max-width:600px;margin:0 auto;background:linear-gradient(145deg,#0e6b4f,#06231a);color:#fff;border:2px solid #b98a2f;border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:sans-serif;direction:rtl;text-align:center';
+ var h=el('div',null,'✅ التطبيق اترتب من الأول');
+ h.style.cssText='font-size:19px;font-weight:900;color:#ffe9a8';b.appendChild(h);
+ var tx=el('div',null,'فوق خالص الساعة والتاريخ الميلادي والهجري ومواعيد الصلاة، وتحتها بحث عام عن أي حاجة، وبعدين الأقسام تحت بعضها: القرآن، يوم الجمعة، الأذكار، القصص، المواقيت. وفي المصحف بالصوت تقدر تحدد من آية لآية، ورجعت وقفت هنا، والذكر كل نص ساعة والتطبيق مقفول من قسم المواقيت.');
+ tx.style.cssText='margin-top:6px;font-size:15px;line-height:1.8;font-weight:700';b.appendChild(tx);
+ var ok=el('button',null,'تمام');ok.style.cssText='margin-top:12px;width:100%;background:#ffd76a;color:#123;border:0;border-radius:12px;padding:11px 6px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit';
+ ok.onclick=function(){b.remove();};b.appendChild(ok);
+ document.body.appendChild(b);
+}
+function start16(){
+ wrapSchedule16();
+ var tries=0;
+ var iv=setInterval(function(){
+  tries++;
+  var hub=document.getElementById('mirath15-hub-row');
+  if(hub&&built16)hub.style.display='none';
+  if(buildSections16()||tries>40)clearInterval(iv);
+ },700);
+ badge16();setInterval(badge16,2500);
+ setTimeout(reschedule16,2500);
+ setInterval(reschedule16,300000);
+ setTimeout(banner16,4000);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start16);else start16();
+}catch(e){}})();

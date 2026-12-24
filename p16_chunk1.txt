@@ -1,0 +1,51 @@
+var SURAHS16='الفاتحة:7,البقرة:286,آل عمران:200,النساء:176,المائدة:120,الأنعام:165,الأعراف:206,الأنفال:75,التوبة:129,يونس:109,هود:123,يوسف:111,الرعد:43,إبراهيم:52,الحجر:99,النحل:128,الإسراء:111,الكهف:110,مريم:98,طه:135,الأنبياء:112,الحج:78,المؤمنون:118,النور:64,الفرقان:77,الشعراء:227,النمل:93,القصص:88,العنكبوت:69,الروم:60,لقمان:34,السجدة:30,الأحزاب:73,سبأ:54,فاطر:45,يس:83,الصافات:182,ص:88,الزمر:75,غافر:85,فصلت:54,الشورى:53,الزخرف:89,الدخان:59,الجاثية:37,الأحقاف:35,محمد:38,الفتح:29,الحجرات:18,ق:45,الذاريات:60,الطور:49,النجم:62,القمر:55,الرحمن:78,الواقعة:96,الحديد:29,المجادلة:22,الحشر:24,الممتحنة:13,الصف:14,الجمعة:11,المنافقون:11,التغابن:18,الطلاق:12,التحريم:12,الملك:30,القلم:52,الحاقة:52,المعارج:44,نوح:28,الجن:28,المزمل:20,المدثر:56,القيامة:40,الإنسان:31,المرسلات:50,النبأ:40,النازعات:46,عبس:42,التكوير:29,الانفطار:19,المطففين:36,الانشقاق:25,البروج:22,الطارق:17,الأعلى:19,الغاشية:26,الفجر:30,البلد:20,الشمس:15,الليل:21,الضحى:11,الشرح:8,التين:8,العلق:19,القدر:5,البينة:8,الزلزلة:8,العاديات:11,القارعة:11,التكاثر:8,العصر:3,الهمزة:9,الفيل:5,قريش:4,الماعون:7,الكوثر:3,الكافرون:6,النصر:3,المسد:5,الإخلاص:4,الفلق:5,الناس:6'.split(',').map(function(x){var p=x.split(':');return {name:p[0],count:parseInt(p[1],10)};});
+function bm16(){return g('mirath16_mushaf_bm',null);}
+function openMushaf16(){
+ var body=overlay16('🔊 المصحف بالصوت وتحديد الآيات');
+ note16(body,'اختر السورة، وبعدين دوس على أول آية ودوس على آخر آية عشان تحدد اللي انت عايزه، زي من الآية ٥ للآية ١٠، واسمعهم ورا بعض أو كررهم للحفظ.');
+ var bm=bm16();
+ if(bm&&SURAHS16[bm.s-1])big16(body,'📌 أكمل من حيث وقفت: سورة '+SURAHS16[bm.s-1].name+' آية '+ar(bm.a),function(){openSurah16(bm.s,bm.a);});
+ var input=el('input','mirath8-input');input.type='text';input.placeholder='ابحث باسم السورة…';body.appendChild(input);
+ var list=el('div');body.appendChild(list);
+ function render(){
+  var q=norm(input.value);list.innerHTML='';
+  SURAHS16.forEach(function(su,i){
+   if(q&&norm(su.name).indexOf(q)===-1)return;
+   item16(list,ar(i+1)+'. سورة '+su.name+' ('+ar(su.count)+' آية)',function(){openSurah16(i+1,0);});
+  });
+ }
+ input.oninput=render;render();
+}
+function openSurah16(n,focusAyah){
+ var su=SURAHS16[n-1];if(!su)return;
+ var body=overlay16('سورة '+su.name);
+ var selStart=focusAyah||0,selEnd=0,loop=false;
+ var info=note16(body,'دوس على أول آية، وبعدين دوس على آخر آية، كده حددت من كذا لكذا.');
+ var sel=el('select','miro-select');
+ [['محمود خليل الحصري','Husary_128kbps'],['محمد صديق المنشاوي','Minshawy_Murattal_128kbps'],['عبد الباسط عبد الصمد','Abdul_Basit_Murattal_192kbps'],['مشاري راشد العفاسي','Alafasy_128kbps']].forEach(function(r){
+  var o=el('option',null,'بصوت: '+r[0]);o.value=r[1];
+  if(r[1]===g('mirath78_reciter','Husary_128kbps'))o.selected=true;
+  sel.appendChild(o);
+ });
+ sel.onchange=function(){s('mirath78_reciter',sel.value);};
+ body.appendChild(sel);
+ var row1=el('div','m15-nav');body.appendChild(row1);
+ var playBtn=el('button','miro-row-btn','▶️ اسمع المحدد');
+ var repBtn=el('button','miro-row-btn','🔁 كرر ٣ مرات');
+ row1.appendChild(playBtn);row1.appendChild(repBtn);
+ var row2=el('div','m15-nav');body.appendChild(row2);
+ var loopBtn=el('button','miro-row-btn','🔁 تكرار مستمر: مقفول');
+ var stopBtn=el('button','miro-row-btn','⏹️ إيقاف');
+ row2.appendChild(loopBtn);row2.appendChild(stopBtn);
+ var row3=el('div','m15-nav');body.appendChild(row3);
+ var bmBtn=el('button','miro-row-btn','📌 وقفت هنا');
+ var clearBtn=el('button','miro-row-btn','✖️ امسح التحديد');
+ row3.appendChild(bmBtn);row3.appendChild(clearBtn);
+ var holder=el('div');body.appendChild(holder);
+ var spans={};
+ function paint(){
+  Object.keys(spans).forEach(function(k){
+   var a=parseInt(k,10);
+   var on=selStart&&a>=selStart&&a<=(selEnd||selStart);
+   spans[k].classList.toggle('m16-sel',!!on);
+  });

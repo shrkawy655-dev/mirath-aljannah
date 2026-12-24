@@ -1,0 +1,96 @@
+['دعاء سليمان عليه السلام','رب اغفر لي وهب لي ملكا لا ينبغي لأحد من بعدي إنك أنت الوهاب','ص ٣٥'],
+['دعاء عيسى عليه السلام','اللهم ربنا أنزل علينا مائدة من السماء تكون لنا عيدا لأولنا وآخرنا وآية منك وارزقنا وأنت خير الرازقين','المائدة ١١٤']
+];
+function openList15(title,noteText,items){
+ var body=overlay15(title);
+ note15(body,noteText);
+ items.forEach(function(it){
+  item15(body,it[0],function(){
+   var b2=overlay15(it[0]);
+   card15(b2,it[0],it[1]);
+   if(it[2])note15(b2,'المصدر: '+it[2]);
+   big15(b2,'⬅ ارجع للقائمة',function(){openList15(title,noteText,items);});
+  });
+ });
+}
+
+/* ---------- Organized sections hub ---------- */
+var collected15=[],chainBtn15=null;
+var CATS15=[
+ {id:'quran',title:'📖 القرآن والمصحف',sub:'المصحف والتفسير والختمة',kw:['مصحف','ختمة','تفسير','تحفيظ'],
+  fixed:[['🕌 مصحف المسجد الأقصى',function(){openAqsa();}]],
+  chain:['صفحات المصحف','خطة الختمة']},
+ {id:'dhikr',title:'🤲 الأذكار والدعاء',sub:'أذكار وأدعية ورقية',kw:['أذكار','أدعية','رقية','أسماء الله','سبحة','دعاء','استغفار'],
+  fixed:[['🤲 أدعية الأنبياء في القرآن',function(){openList15('🤲 أدعية الأنبياء في القرآن','أدعية الأنبياء عليهم السلام كما جاءت في كتاب الله، ادع بها وانت موقن بالإجابة.',DUAS_A);}]],
+  chain:['أسماء الله الحسنى','أدعية حسب الحال','الرقية الشرعية']},
+ {id:'books',title:'📚 القصص والكتب',sub:'قصص وكتب وسيرة',kw:['رياض','رحيق','قصص','سيرة','فقه','حديث','كتاب'],
+  fixed:[
+   ['📜 قصص الأنبياء كاملة لابن كثير',function(){openProphetsLong();}],
+   ['🌙 قصص من القرآن',function(){openList15('🌙 قصص من القرآن','قصص عظيمة من كتاب الله للعبرة والاعتبار.',STORIES_Q);}],
+   ['⭐ قصص الصحابة رضي الله عنهم',function(){openList15('⭐ قصص الصحابة','سير وقصص أصحاب النبي ﷺ، خير القرون.',SAHABA);}]
+  ],
+  chain:['فقه مبسط']},
+ {id:'settings',title:'⚙️ المواقيت والمنبهات',sub:'أذان وتنبيهات وأدوات',kw:['أذان','تنبيهات','منبهات','مدن','زكاة','مواقيت','إشعارات'],
+  fixed:[],chain:['حاسبة الزكاة','مدن بره مصر','تنبيهات زيادة']}
+];
+function catOf15(text){
+ for(var i=0;i<CATS15.length;i++){
+  for(var j=0;j<CATS15[i].kw.length;j++){if(text.indexOf(CATS15[i].kw[j])>-1)return CATS15[i].id;}
+ }
+ return 'settings';
+}
+function chainOpen15(text){
+ if(!chainBtn15)return;
+ chainBtn15.click();
+ var tries=0;
+ (function find(){
+  var btns=document.querySelectorAll('.m6-overlay button');
+  for(var i=0;i<btns.length;i++){
+   if((btns[i].textContent||'').indexOf(text)>-1){btns[i].click();return;}
+  }
+  if(++tries<6)setTimeout(find,300);
+ })();
+}
+function openCat15(cat){
+ var body=overlay15(cat.title);
+ note15(body,'اختر اللي تحبه، كل حاجة في مكانها.');
+ cat.fixed.forEach(function(it){item15(body,it[0],it[1]);});
+ cat.chain.forEach(function(text){
+  item15(body,text,function(){
+   var ov=document.querySelector('.m15-overlay');if(ov)ov.remove();
+   chainOpen15(text);
+  });
+ });
+ var seen={};
+ cat.fixed.forEach(function(it){seen[it[0]]=1;});
+ cat.chain.forEach(function(t){seen[t]=1;});
+ collected15.forEach(function(c){
+  if(c.cat!==cat.id)return;
+  if(seen[c.text])return;
+  if(c.text.indexOf('قصص الأنبياء')>-1)return;
+  seen[c.text]=1;
+  item15(body,c.text,function(){
+   var ov=document.querySelector('.m15-overlay');if(ov)ov.remove();
+   c.btn.click();
+  });
+ });
+}
+function organize15(){
+ try{
+  var tools=document.getElementById('miro-home-tools');if(!tools)return;
+  if(!document.getElementById('mirath15-hub-row')){
+   var row=el('div');row.id='mirath15-hub-row';
+   var hub=el('div','m15-hub');
+   CATS15.forEach(function(cat){
+    var b=el('button','m15-cat');
+    b.appendChild(document.createTextNode(cat.title));
+    b.appendChild(el('small',null,cat.sub));
+    b.onclick=function(){openCat15(cat);};
+    hub.appendChild(b);
+   });
+   row.appendChild(hub);
+   if(tools.firstChild)tools.insertBefore(row,tools.firstChild);else tools.appendChild(row);
+  }
+  var btns=tools.querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){
+   var btn=btns[i];

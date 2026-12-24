@@ -1,0 +1,48 @@
+ if(t.indexOf('المصحف بالصوت')>-1&&!b.closest('#mirath16-acc')&&!b.closest('.m16-results')){
+  e.preventDefault();e.stopPropagation();openMushaf16();
+ }
+},true);
+
+/* ---------- Natural back navigation everywhere ---------- */
+function topOverlay16(){
+ var ovs=document.querySelectorAll('.miro-overlay,.m15-overlay,.m16-overlay');
+ return ovs.length?ovs[ovs.length-1]:null;
+}
+function closeTopOverlay16(){
+ var ov=topOverlay16();if(!ov)return false;
+ if(ov.classList.contains('m16-overlay')&&screenStack16.length){goBack16();return true;}
+ if(ov.classList.contains('m16-overlay')){closeOverlay16();return true;}
+ stop16();ov.remove();return true;
+}
+function decorateOverlay16(ov){
+ if(!ov||ov.dataset.m16nav)return;
+ ov.dataset.m16nav='1';
+ try{history.pushState({mirath16:1},'');}catch(e){}
+ var head=ov.querySelector('.miro-panel-head');
+ if(head&&!head.querySelector('.m16-backbtn')&&(head.textContent||'').indexOf('رجوع')===-1){
+  var back=el('button','miro-close m16-backbtn','⬅ رجوع');
+  back.style.cssText='width:auto;padding:0 12px;font-size:15px;font-weight:900;order:-1';
+  back.onclick=function(){closeTopOverlay16();};
+  head.insertBefore(back,head.firstChild);
+ }
+}
+function watchOverlays16(){
+ document.querySelectorAll('.miro-overlay,.m15-overlay').forEach(decorateOverlay16);
+ try{
+  var mo=new MutationObserver(function(){
+   document.querySelectorAll('.miro-overlay,.m15-overlay').forEach(decorateOverlay16);
+  });
+  mo.observe(document.body,{childList:true,subtree:true});
+ }catch(e){}
+ window.addEventListener('popstate',function(){
+  if(topOverlay16()){
+   closeTopOverlay16();
+   if(topOverlay16()){try{history.pushState({mirath16:1},'');}catch(e){}}
+  }
+ });
+}
+function badge16(){
+ try{
+  var els=document.querySelectorAll('div,span,p');
+  for(var i=0;i<els.length;i++){
+   var t=(els[i].textContent||'').trim();

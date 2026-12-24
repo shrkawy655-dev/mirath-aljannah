@@ -1,0 +1,39 @@
+  heads.forEach(function(h){var k=h.page+'|'+h.title;if(!seen[k]&&h.page>0){seen[k]=1;uniq.push(h);}});
+  uniq.sort(function(a,b){return a.page-b.page;});
+  if(uniq.length<10)throw new Error('noindex');
+  var sections=uniq.map(function(h,i){return {title:h.title,level:2,start:h.page,end:(uniq[i+1]?uniq[i+1].page-1:459)};});
+  var cache={};
+  function getPage(p){
+   if(cache[p])return Promise.resolve(cache[p]);
+   return fetch('https://api.turath.io/page?book_id=9820&pg='+p).then(function(r){if(!r.ok)throw new Error('bad');return r.json();}).then(function(j){
+    var txt=j.text||j.content||(j.page&&j.page.text)||(j.data&&j.data.text)||'';
+    if(!txt)throw new Error('empty');
+    cache[p]=strip12(txt);return cache[p];
+   });
+  }
+  function getParas(idx){
+   var sec=sections[idx],pages=[],out=[];
+   for(var p=sec.start;p<=Math.min(sec.end,sec.start+24);p++)pages.push(p);
+   return pages.reduce(function(chain,p){
+    return chain.then(function(){return getPage(p).then(function(t){
+     t.split(/\n+/).forEach(function(par){if(par.trim())out.push(par.trim());});
+    }).catch(function(){});});
+   },Promise.resolve()).then(function(){return out;});
+  }
+  holder.innerHTML='';
+  reader12(holder,{sections:sections,bmKey:'mirath11_raheeq_bm',getParas:getParas,note:'الرحيق المختوم للشيخ صفي الرحمن المباركفوري، فصول مرتبة بترتيب الكتاب نفسه من أوله لآخره. اختر الفصل من الفهرس وامشِ بالسابق والتالي، والتطبيق بيحفظ مكانك.'});
+ }).catch(fallback);
+}
+function hook12(){
+ var btns=document.querySelectorAll('button');
+ for(var i=0;i<btns.length;i++){
+  var t=btns[i].textContent||'';
+  if(btns[i].className.indexOf('miro-row-btn')===-1)continue;
+  if(t.indexOf('رياض الصالحين')>-1){btns[i].onclick=openRiyad12;if(t.indexOf('مرتب')===-1)btns[i].textContent='📚 رياض الصالحين (مرتب بالكتب والأبواب)';}
+  if(t.indexOf('الرحيق المختوم')>-1){btns[i].onclick=openRaheeq12;if(t.indexOf('فصول')===-1)btns[i].textContent='🌙 الرحيق المختوم (فصول مرتبة)';}
+ }
+ var els=document.querySelectorAll('div,span,p');
+ for(var j=0;j<els.length;j++){var tx=(els[j].textContent||'').trim();if(tx==='ميراث الجنة 8.3'||tx==='ميراث الجنة 8.2')els[j].textContent='ميراث الجنة 8.4';}
+}
+hook12();setInterval(hook12,800);
+}catch(e){}})();

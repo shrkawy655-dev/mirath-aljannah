@@ -1,0 +1,82 @@
+function parseRiyad12(t){
+ var end=t.indexOf('#META#Header#End#');if(end>-1)t=t.slice(end+16);
+ var sections=[],cur=null;
+ function clean(x){return x.replace(/PageV\d+P\d+/g,' ').replace(/ms\d+/g,' ').replace(/@\w+@/g,' ').replace(/\$\$?/g,' ').replace(/~~/g,' ').replace(/\s+/g,' ').trim();}
+ t.split(/\n/).forEach(function(line){
+  var h=line.match(/^#{2,}\s*(\|+)\s*(.*)$/);
+  if(h){
+   var title=clean(h[2].replace(/\|+$/,''));
+   if(!title)return;
+   var level=/^كتاب/.test(title)?1:(/^باب/.test(title)||/^[٠-٩0-9]+\s*[-–]?\s*باب/.test(title)?2:3);
+   cur={title:title,level:level,paras:[]};sections.push(cur);return;
+  }
+  var txt=clean(line.replace(/^#\s?/,''));
+  if(!txt)return;
+  if(!cur){cur={title:'مقدمة المؤلف',level:1,paras:[]};sections.push(cur);}
+  cur.paras.push(txt);
+ });
+ sections=sections.filter(function(sec){return sec.paras.length||sec.level<3;});
+ return sections.length>50?sections:null;
+}
+function openRiyad12(){
+ var body=overlay12('📚 رياض الصالحين');
+ var holder=el('div');body.appendChild(holder);
+ holder.appendChild(el('div','mirath8-note','جاري تحميل الكتاب مرتب زي الكتاب نفسه: كتاب المقدمات، باب الإخلاص…'));
+ var base='data/0676Nawawi/0676Nawawi.RiyadSalihin/0676Nawawi.RiyadSalihin.Shamela0012014-ara1';
+ var urls=['https://cdn.jsdelivr.net/gh/openiti/release@master/'+base,'https://raw.githubusercontent.com/openiti/release/master/'+base];
+ function done(text){
+  var sections=parseRiyad12(text);
+  if(!sections)throw new Error('parse');
+  holder.innerHTML='';
+  reader12(holder,{sections:sections,bmKey:'mirath11_riyad_bm',note:'رياض الصالحين للإمام النووي، مرتب بترتيب الكتاب نفسه: الكتب ثم الأبواب، وكل باب بآياته وأحاديثه. اختر من الفهرس أو امشِ بالسابق والتالي.'});
+ }
+ function fail(){
+  holder.innerHTML='';
+  holder.appendChild(el('div','mirath8-note','الكتاب محتاج نت أول مرة عشان يتحمل ويتحفظ جوه التطبيق.'));
+  var r=el('button','miro-row-btn','🔄 حاول تاني');r.style.width='100%';r.onclick=openRiyad12;holder.appendChild(r);
+ }
+ idbGet('riyad12').then(function(cached){
+  if(cached){try{done(cached);return;}catch(e){}}
+  var i=0;(function next(){
+   if(i>=urls.length){fail();return;}
+   fetch(urls[i++]).then(function(r){if(!r.ok)throw new Error('bad');return r.text();}).then(function(t){
+    if(!t||t.length<100000)throw new Error('short');
+    idbSet('riyad12',t);done(t);
+   }).catch(next);
+  })();
+ });
+}
+function strip12(x){
+ var d=document.createElement('div');d.innerHTML=String(x||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n');
+ return (d.textContent||'').replace(/ /g,' ');
+}
+function heads12(node,out){
+ if(!node)return out;
+ if(Array.isArray(node)){node.forEach(function(n){heads12(n,out);});return out;}
+ if(typeof node==='object'){
+  var title=node.title||node.name||node.heading;
+  var page=node.page!=null?node.page:(node.pg!=null?node.pg:node.page_number);
+  if(title&&page!=null&&String(title).length<160)out.push({title:String(title).trim(),page:parseInt(page,10)});
+  ['headings','indexes','index','children','data','items'].forEach(function(k){if(node[k])heads12(node[k],out);});
+ }
+ return out;
+}
+function openRaheeq12(){
+ var body=overlay12('🌙 الرحيق المختوم');
+ var holder=el('div');body.appendChild(holder);
+ holder.appendChild(el('div','mirath8-note','جاري تحميل الكتاب فصول مرتبة زي الكتاب نفسه…'));
+ function fallback(){
+  holder.innerHTML='';
+  holder.appendChild(el('div','mirath8-note','الرحيق المختوم في السيرة النبوية، للشيخ صفي الرحمن المباركفوري. التطبيق بيحفظ آخر صفحة وقفت عندها.'));
+  var page=g('mirath78_raheeq_page',1);
+  var label=el('div','mirath8-note','');holder.appendChild(label);
+  var frame=document.createElement('iframe');frame.className='m78-frame';holder.appendChild(frame);
+  function go(p){page=Math.max(1,Math.min(459,p));s('mirath78_raheeq_page',page);label.textContent='صفحة '+ar(page)+' من '+ar(459);frame.src='https://shamela.ws/book/9820/'+page;}
+  var nav=el('div','m11-nav');
+  var prev=el('button','miro-row-btn','⬅ الصفحة اللي قبلها');prev.onclick=function(){go(page-1);};
+  var next=el('button','miro-row-btn','الصفحة اللي بعدها ➡');next.onclick=function(){go(page+1);};
+  nav.appendChild(next);nav.appendChild(prev);holder.appendChild(nav);
+  go(page);
+ }
+ fetch('https://api.turath.io/book?include=indexes&ver=3&id=9820').then(function(r){if(!r.ok)throw new Error('bad');return r.json();}).then(function(info){
+  var heads=heads12(info,[]),seen={},uniq=[];

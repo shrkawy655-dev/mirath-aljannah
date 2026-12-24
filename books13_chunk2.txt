@@ -1,0 +1,78 @@
+  (function next(){
+   if(i>=tries.length){reject(new Error('all'));return;}
+   if(prog)prog.textContent='جاري تحميل '+(label||'الكتاب')+'… محاولة '+ar(i+1)+' من '+ar(tries.length)+'، استنى شوية';
+   tries[i++]().then(function(t){
+    if(!t||t.length<50)throw new Error('short');
+    resolve(t);
+   }).catch(next);
+  })();
+ });
+}
+function reader13(body,opts){
+ var sections=opts.sections,cur=g(opts.bmKey,0);if(cur<0||cur>=sections.length)cur=0;
+ var font=g('mirath11_font',19);
+ body.appendChild(el('div','mirath8-note',opts.note));
+ var input=el('input','mirath8-input');input.type='text';input.placeholder='ابحث في فهرس الكتاب…';body.appendChild(input);
+ var toc=el('div','m13-toc');body.appendChild(toc);
+ var tools=el('div','m13-tools');
+ var bmBtn=el('button','miro-row-btn','📌 أكمل من حيث وقفت');
+ var plus=el('button','miro-row-btn','أ+');var minus=el('button','miro-row-btn','أ-');
+ tools.appendChild(bmBtn);tools.appendChild(plus);tools.appendChild(minus);body.appendChild(tools);
+ var holder=el('div');body.appendChild(holder);
+ function renderToc(){
+  var q=norm(input.value);toc.innerHTML='';
+  sections.forEach(function(sec,i){
+   if(q&&norm(sec.title).indexOf(q)===-1)return;
+   var b=el('button','m13-l'+(sec.level||2),sec.title);
+   b.onclick=function(){show(i);};
+   toc.appendChild(b);
+  });
+  if(!toc.children.length)toc.appendChild(el('div','mirath8-note','لا توجد نتائج في الفهرس.'));
+ }
+ input.oninput=renderToc;
+ plus.onclick=function(){font=Math.min(28,font+1);s('mirath11_font',font);show(cur);};
+ minus.onclick=function(){font=Math.max(15,font-1);s('mirath11_font',font);show(cur);};
+ bmBtn.onclick=function(){show(g(opts.bmKey,0));};
+ function show(i){
+  cur=Math.max(0,Math.min(sections.length-1,i));s(opts.bmKey,cur);
+  var sec=sections[cur];holder.innerHTML='';
+  var card=el('div','mirath7-reader-card');
+  card.appendChild(el('h3',null,sec.title));
+  var tx=el('div','m13-text');tx.style.fontSize=font+'px';
+  card.appendChild(tx);holder.appendChild(card);
+  function fill(paras){
+   tx.innerHTML='';
+   if(!paras||!paras.length){tx.appendChild(el('p',null,'النص غير متاح هنا، جرّب اللي بعده.'));return;}
+   paras.forEach(function(p){if(p&&p.trim())tx.appendChild(el('p',null,p.trim()));});
+  }
+  if(sec.paras)fill(sec.paras);
+  else{tx.appendChild(el('p',null,'جاري تحميل الفصل…'));opts.getParas(cur).then(fill).catch(function(){fill(null);});}
+  var nav=el('div','m13-nav');
+  var prev=el('button','miro-row-btn','⬅ السابق');prev.disabled=cur===0;prev.onclick=function(){show(cur-1);};
+  var pos=el('button','miro-row-btn',ar(cur+1)+' / '+ar(sections.length));pos.onclick=function(){toc.scrollIntoView({behavior:'smooth'});};
+  var next=el('button','miro-row-btn','التالي ➡');next.disabled=cur===sections.length-1;next.onclick=function(){show(cur+1);};
+  nav.appendChild(next);nav.appendChild(pos);nav.appendChild(prev);holder.appendChild(nav);
+  card.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ renderToc();show(cur);
+}
+function parseRiyad13(t){
+ var end=t.indexOf('#META#Header#End#');if(end>-1)t=t.slice(end+16);
+ var sections=[],cur=null;
+ function clean(x){return x.replace(/PageV\d+P\d+/g,' ').replace(/ms\d+/g,' ').replace(/@\w+@/g,' ').replace(/\$\$?/g,' ').replace(/~~/g,' ').replace(/\s+/g,' ').trim();}
+ t.split(/\n/).forEach(function(line){
+  var h=line.match(/^#{2,}\s*(\|+)\s*(.*)$/);
+  if(h){
+   var title=clean(h[2].replace(/\|+$/,''));
+   if(!title)return;
+   var level=/^كتاب/.test(title)?1:(/^باب/.test(title)||/^[٠-٩0-9]+\s*[-–]?\s*باب/.test(title)?2:3);
+   cur={title:title,level:level,paras:[]};sections.push(cur);return;
+  }
+  var txt=clean(line.replace(/^#\s?/,''));
+  if(!txt)return;
+  if(!cur){cur={title:'مقدمة المؤلف',level:1,paras:[]};sections.push(cur);}
+  cur.paras.push(txt);
+ });
+ sections=sections.filter(function(sec){return sec.paras.length||sec.level<3;});
+ return sections.length>50?sections:null;
+}

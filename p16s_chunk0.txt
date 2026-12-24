@@ -1,0 +1,18 @@
+(function(){try{
+if(window.__mirath16)return;window.__mirath16=1;
+function g(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function s(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
+function pad3(n){n=String(n);while(n.length<3)n='0'+n;return n;}
+function norm(x){return (x||'').replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');}
+var st=el('style');st.textContent=
+'.m16-acc{margin-top:12px;display:flex;flex-direction:column;gap:10px}'+
+'.m16-sec{border:2px solid #b98a2f;border-radius:18px;overflow:hidden;background:linear-gradient(145deg,#0e6b4f,#06231a)}'+
+'.m16-head{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:transparent;border:0;padding:16px 14px;font-size:19px;font-weight:900;cursor:pointer;font-family:inherit;color:#ffe9a8;line-height:1.6}'+
+'.m16-head small{display:block;font-size:13px;font-weight:700;color:#cfe8dc}'+
+'.m16-num{background:#ffd76a;color:#123;border-radius:50%;width:34px;height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;font-size:17px}'+
+'.m16-arrow{margin-inline-start:auto;font-size:20px;color:#ffd76a}'+
+'.m16-body{display:none;background:var(--bg,#faf6ec);padding:4px 12px 14px}'+
+'.m16-sec.open .m16-body{display:block}'+
+'.m16-item{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:#fffdf4;border:1px solid var(--line,#e5dcc3);border-radius:14px;padding:13px 12px;margin-top:10px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;color:var(--emerald-deep,#07392a);line-height:1.7}'+

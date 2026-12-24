@@ -1,0 +1,83 @@
+ var quran=quranFixed.concat(harvested[0].filter(function(it){return it.text.indexOf('المصحف بالصوت')===-1;}));
+ var friday=[
+  {text:'📖 سورة الكهف',fn:function(){openSurah16(18,0);},kw:'الكهف جمعة نور'},
+  {text:'🌙 سنن يوم الجمعة كلها',fn:function(){openFridaySunan16();},kw:'سنن الجمعة غسل تبكير خطبة'},
+  {text:'🤲 الصلاة على النبي ﷺ',fn:function(){openSalawat16();},kw:'صلاة على النبي عداد'},
+  {text:'⏰ ساعة الإجابة يوم الجمعة',fn:function(){openFridayHour16();},kw:'ساعة الاجابة دعاء عصر'}
+ ];
+ var settings=[{text:'🔔 ذكر كل نص ساعة والتطبيق مقفول',fn:function(){openDhikr16();},kw:'ذكر نص ساعة مقفول اشعارات صوت اللهم صل سبحان الله الله اكبر'}].concat(harvested[3]);
+ var sections=[
+  {title:'📖 القرآن والمصحف',sub:'المصحف والتفسير والختمة ووقفت هنا',items:quran},
+  {title:'🌙 يوم الجمعة',sub:'سورة الكهف وسنن الجمعة وساعة الإجابة',items:friday},
+  {title:'🤲 الأذكار والدعاء',sub:'أذكار وأدعية ورقية',items:harvested[1]},
+  {title:'📚 القصص والكتب',sub:'قصص الأنبياء والصحابة والكتب',items:harvested[2]},
+  {title:'⚙️ المواقيت والأذان والمنبهات',sub:'أذان وذكر وتنبيهات وأدوات',items:settings}
+ ];
+ searchIndex16=[];
+ sections.forEach(function(sec){sec.items.forEach(function(it){searchIndex16.push(it);});});
+ SURAHS16.forEach(function(su,i){
+  searchIndex16.push({text:'📖 سورة '+su.name,fn:(function(n){return function(){openSurah16(n,0);};})(i+1),kw:'سورة قران مصحف'});
+ });
+ FRIDAY16.forEach(function(it){
+  searchIndex16.push({text:'🌙 '+it[0],fn:function(){openFridaySunan16();},kw:'جمعة سنن'});
+ });
+ var acc=el('div','m16-acc');acc.id='mirath16-acc';
+ sections.forEach(function(sec,si){
+  var box=el('div','m16-sec');
+  var head=el('button','m16-head');
+  head.appendChild(el('span','m16-num',ar(si+1)));
+  var ht=el('span');
+  ht.appendChild(document.createTextNode(sec.title));
+  ht.appendChild(el('small',null,sec.sub));
+  head.appendChild(ht);
+  var arrow=el('span','m16-arrow','◀');head.appendChild(arrow);
+  var bodyEl=el('div','m16-body');
+  sec.items.forEach(function(it,ii){
+   var b=el('button','m16-item');
+   b.appendChild(el('span','m16-n',ar(ii+1)));
+   b.appendChild(document.createTextNode(it.text));
+   b.onclick=it.fn;
+   bodyEl.appendChild(b);
+  });
+  head.onclick=function(){
+   var wasOpen=box.classList.contains('open');
+   var all=acc.querySelectorAll('.m16-sec');
+   for(var k=0;k<all.length;k++){all[k].classList.remove('open');}
+   var arrows=acc.querySelectorAll('.m16-arrow');
+   for(var k2=0;k2<arrows.length;k2++){arrows[k2].textContent='◀';}
+   if(!wasOpen){box.classList.add('open');arrow.textContent='▼';}
+  };
+  box.appendChild(head);box.appendChild(bodyEl);acc.appendChild(box);
+ });
+ tools.insertBefore(acc,hub);
+ built16=true;
+ return true;
+}
+document.addEventListener('click',function(e){
+ var b=e.target;
+ while(b&&b.tagName!=='BUTTON')b=b.parentNode;
+ if(!b)return;
+ var t=b.textContent||'';
+ if(t.indexOf('المصحف بالصوت')>-1&&!b.closest('#mirath16-acc')&&!b.closest('.m16-results')){
+  e.preventDefault();e.stopPropagation();openMushaf16();
+ }
+},true);
+
+/* ---------- Natural back navigation everywhere ---------- */
+function topOverlay16(){
+ var ovs=document.querySelectorAll('.miro-overlay,.m15-overlay,.m16-overlay');
+ return ovs.length?ovs[ovs.length-1]:null;
+}
+function closeTopOverlay16(){
+ var ov=topOverlay16();if(!ov)return false;
+ if(ov.classList.contains('m16-overlay')&&screenStack16.length){goBack16();return true;}
+ if(ov.classList.contains('m16-overlay')){closeOverlay16();return true;}
+ stop16();ov.remove();return true;
+}
+function decorateOverlay16(ov){
+ if(!ov||ov.dataset.m16nav)return;
+ ov.dataset.m16nav='1';
+ try{history.pushState({mirath16:1},'');}catch(e){}
+ var head=ov.querySelector('.miro-panel-head');
+ if(head&&!head.querySelector('.m16-backbtn')){
+  var back=el('button','miro-close m16-backbtn','⬅ رجوع');

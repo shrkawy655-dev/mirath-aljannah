@@ -1,0 +1,72 @@
+ [['محمود خليل الحصري','Husary_128kbps'],['محمد صديق المنشاوي','Minshawy_Murattal_128kbps'],['عبد الباسط عبد الصمد','Abdul_Basit_Murattal_192kbps'],['مشاري راشد العفاسي','Alafasy_128kbps']].forEach(function(r){
+  var o=el('option',null,'بصوت: '+r[0]);o.value=r[1];
+  if(r[1]===g('mirath78_reciter','Husary_128kbps'))o.selected=true;
+  sel.appendChild(o);
+ });
+ sel.onchange=function(){s('mirath78_reciter',sel.value);};
+ body.appendChild(sel);
+ var row1=el('div','m15-nav');body.appendChild(row1);
+ var playBtn=el('button','miro-row-btn','▶️ اسمع المحدد');
+ var repBtn=el('button','miro-row-btn','🔁 كرر ٣ مرات');
+ row1.appendChild(playBtn);row1.appendChild(repBtn);
+ var row2=el('div','m15-nav');body.appendChild(row2);
+ var loopBtn=el('button','miro-row-btn','🔁 تكرار مستمر: مقفول');
+ var stopBtn=el('button','miro-row-btn','⏹️ إيقاف');
+ row2.appendChild(loopBtn);row2.appendChild(stopBtn);
+ var row3=el('div','m15-nav');body.appendChild(row3);
+ var bmBtn=el('button','miro-row-btn','📌 وقفت هنا');
+ var clearBtn=el('button','miro-row-btn','✖️ امسح التحديد');
+ row3.appendChild(bmBtn);row3.appendChild(clearBtn);
+ var holder=el('div');body.appendChild(holder);
+ var spans={};
+ function paint(){
+  Object.keys(spans).forEach(function(k){
+   var a=parseInt(k,10);
+   var on=selStart&&a>=selStart&&a<=(selEnd||selStart);
+   spans[k].classList.toggle('m16-sel',!!on);
+  });
+  if(!selStart)info.textContent='دوس على أول آية، وبعدين دوس على آخر آية، كده حددت من كذا لكذا.';
+  else if(!selEnd)info.textContent='حددت البداية: الآية '+ar(selStart)+'، دوس دلوقتي على آخر آية عايزها.';
+  else info.textContent='✅ محدد من الآية '+ar(selStart)+' إلى الآية '+ar(selEnd)+' ('+ar(selEnd-selStart+1)+' آيات). دوس اسمع المحدد.';
+ }
+ function playRange(reps){
+  if(!selStart){info.textContent='حدد الأول: دوس على أول آية وبعدين آخر آية.';return;}
+  var from=selStart,to=selEnd||selStart,token=++playToken16;
+  var dir=g('mirath78_reciter','Husary_128kbps');
+  function playOne(a,rep){
+   if(token!==playToken16)return;
+   if(a>to){
+    if(loop){playOne(from,rep);return;}
+    if(rep>1){playOne(from,rep-1);return;}
+    Object.keys(spans).forEach(function(k){spans[k].classList.remove('m16-playing');});
+    return;
+   }
+   Object.keys(spans).forEach(function(k){spans[k].classList.toggle('m16-playing',parseInt(k,10)===a);});
+   if(spans[a])spans[a].scrollIntoView({behavior:'smooth',block:'center'});
+   audio16=new Audio('https://everyayah.com/data/'+dir+'/'+pad3(n)+pad3(a)+'.mp3');
+   audio16.onended=function(){playOne(a+1,rep);};
+   audio16.onerror=function(){playOne(a+1,rep);};
+   var p=audio16.play();if(p&&p.catch)p.catch(function(){});
+  }
+  playOne(from,reps);
+ }
+ playBtn.onclick=function(){playRange(1);};
+ repBtn.onclick=function(){playRange(3);};
+ loopBtn.onclick=function(){loop=!loop;loopBtn.textContent='🔁 تكرار مستمر: '+(loop?'شغال':'مقفول');if(loop)playRange(1);else stop16();};
+ stopBtn.onclick=function(){stop16();Object.keys(spans).forEach(function(k){spans[k].classList.remove('m16-playing');});};
+ bmBtn.onclick=function(){
+  var a=selStart||focusAyah||1;
+  s('mirath16_mushaf_bm',{s:n,a:a});
+  info.textContent='📌 اتحفظت: وقفت هنا عند سورة '+su.name+' آية '+ar(a)+'. هتلاقيها في أول قسم القرآن.';
+ };
+ clearBtn.onclick=function(){stop16();selStart=0;selEnd=0;paint();};
+ function render(data){
+  holder.innerHTML='';spans={};
+  var card=el('div','mirath7-reader-card');
+  card.appendChild(el('h3',null,'سورة '+su.name));
+  var tx=el('div','m15-text');tx.style.fontSize='21px';card.appendChild(tx);
+  holder.appendChild(card);
+  (data.ayahs||[]).forEach(function(a){
+   var t=String(a.text||'');
+   if(a.numberInSurah===1&&n!==1&&n!==9)t=t.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\s*/,'');
+   var span=el('span','m16-ayah',t+' ');

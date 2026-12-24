@@ -1,0 +1,66 @@
+   span.appendChild(el('span','m15-num','﴿'+ar(a.numberInSurah)+'﴾ '));
+   spans[a.numberInSurah]=span;
+   (function(an){span.onclick=function(){
+    if(!selStart||selEnd){selStart=an;selEnd=0;}
+    else if(an>=selStart){selEnd=an;}
+    else{selEnd=selStart;selStart=an;}
+    paint();
+   };})(a.numberInSurah);
+   tx.appendChild(span);
+  });
+  paint();
+  if(focusAyah&&spans[focusAyah])setTimeout(function(){spans[focusAyah].scrollIntoView({behavior:'smooth',block:'center'});},350);
+ }
+ var key='mirath_surah_v64_'+n,cached=g(key,null);
+ if(cached&&cached.ayahs){render(cached);return;}
+ note16(holder,'جاري تحميل السورة…');
+ fetch('https://api.alquran.cloud/v1/surah/'+n+'/quran-simple')
+  .then(function(r){return r.json();})
+  .then(function(j){if(j&&j.data){try{s(key,j.data);}catch(e){}render(j.data);}else{holder.innerHTML='';note16(holder,'حصلت مشكلة، حاول تاني.');}})
+  .catch(function(){holder.innerHTML='';note16(holder,'السورة محتاجة نت أول مرة عشان تتحمل وتتحفظ.');});
+}
+
+/* ---------- Friday section ---------- */
+var FRIDAY16=[
+['قراءة سورة الكهف','من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين.'],
+['الغسل','غسل يوم الجمعة واجب على كل محتلم، وهو من آكد السنن قبل الذهاب للصلاة.'],
+['التطيب والسواك','يتطيب بأطيب ما يجد، ويستاك، ويقص أظفاره ويحسن هيئته.'],
+['لبس أحسن الثياب','يلبس أحسن ثيابه، والأبيض أفضل، ويتزين للجمعة.'],
+['التبكير إلى المسجد','من راح في الساعة الأولى فكأنما قرب بدنة، وكلما بكر كان أجره أعظم.'],
+['المشي إلى المسجد','من غسل واغتسل وبكر وابتكر ومشى ولم يركب ودنا من الإمام فاستمع ولم يلغ كان له بكل خطوة أجر سنة صيامها وقيامها.'],
+['الدنو من الإمام','يجلس قريبا من الإمام ولا يتخطى رقاب الناس ولا يفرق بين اثنين.'],
+['الإنصات للخطبة','إذا قلت لصاحبك يوم الجمعة أنصت والإمام يخطب فقد لغوت، فلا كلام ولا عبث بالحصى أو الهاتف.'],
+['صلاة ركعتين تحية المسجد','إذا جاء أحدكم يوم الجمعة والإمام يخطب فليركع ركعتين وليتجوز فيهما.'],
+['الإكثار من الصلاة على النبي ﷺ','أكثروا من الصلاة علي يوم الجمعة وليلة الجمعة، فإن صلاتكم معروضة علي.'],
+['تحري ساعة الإجابة','في الجمعة ساعة لا يوافقها عبد مسلم وهو قائم يصلي يسأل الله شيئا إلا أعطاه إياه، وأرجاها آخر ساعة بعد العصر.'],
+['الإكثار من الدعاء','ادع لنفسك ولوالديك ولأهلك وللمسلمين، خاصة في آخر ساعة قبل المغرب.'],
+['قراءة السجدة والإنسان في فجر الجمعة','كان النبي ﷺ يقرأ في فجر يوم الجمعة الم تنزيل السجدة وهل أتى على الإنسان.'],
+['صلاة أربع ركعات بعد الجمعة','إذا صلى أحدكم الجمعة فليصل بعدها أربعا، أو ركعتين في بيته.'],
+['قراءة سورة الجمعة والمنافقون','كان النبي ﷺ يقرأ بهما في صلاة الجمعة أحيانا، والأعلى والغاشية أحيانا.']
+];
+function fridayKey16(){
+ var d=new Date(),day=d.getDay();
+ var diff=(5-day+7)%7;
+ var f=new Date(d.getFullYear(),d.getMonth(),d.getDate()+diff);
+ return 'mirath16_friday_'+f.getFullYear()+'-'+(f.getMonth()+1)+'-'+f.getDate();
+}
+function openFridaySunan16(){
+ var body=overlay16('🌙 سنن يوم الجمعة');
+ var isFri=new Date().getDay()===5;
+ note16(body,isFri?'النهارده الجمعة، علّم على كل سنة تعملها وربنا يتقبل.':'علّم على السنن وانت بتحضر ليوم الجمعة، وبتتصفر لوحدها كل جمعة جديدة.');
+ var key=fridayKey16(),done=g(key,{});
+ var prog=note16(body,'');
+ function paintProg(){
+  var c=0;FRIDAY16.forEach(function(it,i){if(done[i])c++;});
+  prog.textContent='عملت '+ar(c)+' من '+ar(FRIDAY16.length)+' سنة'+(c===FRIDAY16.length?' 🎉 ما شاء الله، كملتهم كلهم':'');
+ }
+ FRIDAY16.forEach(function(it,i){
+  var row=el('label','m16-check'+(done[i]?' m16-done':''));
+  var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!done[i];
+  var tx=el('div');
+  tx.appendChild(el('b',null,ar(i+1)+'. '+it[0]));
+  tx.appendChild(el('span',null,it[1]));
+  cb.onchange=function(){done[i]=cb.checked?1:0;s(key,done);row.classList.toggle('m16-done',cb.checked);paintProg();};
+  row.appendChild(cb);row.appendChild(tx);body.appendChild(row);
+ });
+ paintProg();

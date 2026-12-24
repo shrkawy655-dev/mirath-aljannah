@@ -1,0 +1,82 @@
+ p.style.lineHeight='2.1';p.style.textAlign='justify';card.appendChild(p);body.appendChild(card);
+ big16(body,'🤲 صل على النبي ﷺ وانت بتدعي',function(){openSalawat16();});
+}
+/* ---------- Dhikr reminder while app is closed ---------- */
+var PHRASES16=[
+{t:'اللهم صل وسلم على نبينا محمد ﷺ',u:'https://archive.org/download/108SratAlKautherARiverInParadiseAbdulAzizNada/Salawat%20Ibrahimiyyah%20Recited%201%20Time.mp3'},
+{t:'سبحان الله وبحمده، سبحان الله العظيم',u:'https://www.hisnmuslim.com/audio/ar/256.mp3'},
+{t:'سبحان الله والحمد لله ولا إله إلا الله والله أكبر',u:'https://www.hisnmuslim.com/audio/ar/257.mp3'}
+];
+var testAt16=0;
+function dhikrCfg16(){return g('mirath16_dhikr',{on:1,mins:30});}
+function dhikrEvents16(){
+ var cfg=dhikrCfg16();if(!cfg.on)return [];
+ var step=(cfg.mins||30)*60000,now=Date.now();
+ var start=Math.ceil((now+60000)/step)*step,out=[];
+ for(var t=start;t<now+48*3600000;t+=step){
+  var ph=PHRASES16[Math.floor(t/step)%PHRASES16.length];
+  out.push({id:'dhikr16-'+t,at:t,title:ph.t,text:'ذكر يذكّرك بالله، ردده معاه',sound:ph.u});
+ }
+ return out;
+}
+function wrapSchedule16(){
+ try{
+  if(!window.MirathNative||!window.MirathNative.schedule)return false;
+  if(window.MirathNative.__m16wrapped)return true;
+  var orig=window.MirathNative.schedule.bind(window.MirathNative);
+  window.MirathNative.schedule=function(json){
+   try{
+    var ev=JSON.parse(json);
+    if(Array.isArray(ev)){
+     ev=ev.filter(function(e){return !(e&&String(e.id||'').indexOf('dhikr16-')===0);});
+     ev=ev.concat(dhikrEvents16());
+     if(testAt16>Date.now()){
+      var ph=PHRASES16[0];
+      ev.push({id:'dhikr16-test',at:testAt16,title:ph.t,text:'دي تجربة الذكر والتطبيق مقفول، لو سمعتها يبقى شغال تمام',sound:ph.u});
+     }
+     return orig(JSON.stringify(ev));
+    }
+   }catch(e){}
+   return orig(json);
+  };
+  window.MirathNative.__m16wrapped=1;
+  return true;
+ }catch(e){return false;}
+}
+function reschedule16(){
+ wrapSchedule16();
+ try{if(window.__mirathSchedule6)window.__mirathSchedule6();}catch(e){}
+}
+function openDhikr16(){
+ var body=overlay16('🔔 ذكر كل نص ساعة والتطبيق مقفول');
+ var cfg=dhikrCfg16();
+ note16(body,'التطبيق هيقولك بصوت كل نص ساعة: اللهم صل وسلم على نبينا محمد، وسبحان الله وبحمده، وسبحان الله والحمد لله ولا إله إلا الله والله أكبر، بالتناوب، حتى والتطبيق مقفول.');
+ var status=note16(body,'');
+ function paint(){
+  status.textContent=cfg.on?('✅ شغال: كل '+ar(cfg.mins)+' دقيقة'):'⛔ مقفول دلوقتي';
+ }
+ paint();
+ var toggle=big16(body,cfg.on?'⛔ اقفل الذكر':'✅ شغّل الذكر',function(){
+  cfg.on=cfg.on?0:1;s('mirath16_dhikr',cfg);
+  toggle.textContent=cfg.on?'⛔ اقفل الذكر':'✅ شغّل الذكر';
+  paint();reschedule16();
+ });
+ var sel=el('select','miro-select');
+ [[15,'كل ربع ساعة'],[30,'كل نص ساعة'],[60,'كل ساعة']].forEach(function(r){
+  var o=el('option',null,r[1]);o.value=r[0];if(r[0]===cfg.mins)o.selected=true;sel.appendChild(o);
+ });
+ sel.onchange=function(){cfg.mins=parseInt(sel.value,10);s('mirath16_dhikr',cfg);paint();reschedule16();};
+ body.appendChild(sel);
+ big16(body,'🧪 جرّب بعد دقيقة واقفل التطبيق',function(){
+  testAt16=Date.now()+60000;
+  cfg.on=1;s('mirath16_dhikr',cfg);paint();reschedule16();
+  status.textContent='🧪 تمام، اقفل التطبيق دلوقتي خالص واستنى دقيقة، هتسمع: اللهم صل وسلم على نبينا محمد ﷺ';
+ });
+ big16(body,'▶️ اسمع الصوت دلوقتي',function(){
+  stop16();audio16=new Audio(PHRASES16[0].u);
+  var p=audio16.play();if(p&&p.catch)p.catch(function(){status.textContent='الصوت محتاج نت أول مرة.';});
+ });
+ note16(body,'مهم عشان يشتغل والتطبيق مقفول: ما تقفلش التطبيق بالقوة من إعدادات الهاتف، واسمح له بالإشعارات والتشغيل في الخلفية، وشيل عنه تقييد البطارية من إعدادات البطارية. وافتح التطبيق مرة كل يومين عشان يجدد مواعيد الذكر والأذان.');
+}
+
+/* ---------- Top header: clock, dates, prayer times, search ---------- */

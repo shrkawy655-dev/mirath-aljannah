@@ -1,0 +1,100 @@
+ return fetch(url).then(function(r){if(!r.ok)throw new Error('bad');return r.json();});
+}
+function findRaheeqId(){
+ var candidates=[9820];
+ function check(id){
+  return turathJson('https://api.turath.io/book?include=indexes&ver=3&id='+id).then(function(j){
+   var name=JSON.stringify(j).slice(0,4000);
+   if(name.indexOf('الرحيق المختوم')>-1)return {id:id,info:j};
+   throw new Error('not');
+  });
+ }
+ return check(candidates[0]).catch(function(){
+  var q=encodeURIComponent('الرحيق المختوم');
+  return turathJson('https://api.turath.io/search?query='+q).catch(function(){
+   return turathJson('https://api.turath.io/search?q='+q);
+  }).then(function(j){
+   var arr=j.data||j.results||j.books||j||[];
+   if(!Array.isArray(arr))arr=[];
+   var best=null;
+   arr.forEach(function(b){
+    var name=b.name||b.title||'';
+    if(name.indexOf('الرحيق المختوم')===-1)return;
+    if(name.indexOf('زيادات')>-1)return;
+    var pages=b.pages||(b.meta&&b.meta.pages)||0;
+    var score=(pages===452?10:0)+(name.trim()==='الرحيق المختوم'?5:0);
+    if(!best||score>best.score)best={id:b.id,score:score};
+   });
+   if(!best)throw new Error('none');
+   return check(best.id);
+  });
+ });
+}
+function openRaheeq11(){
+ var body=overlay('🌙 الرحيق المختوم');
+ var holder=el('div');body.appendChild(holder);
+ holder.appendChild(el('div','mirath8-note','جاري تحميل الكتاب فصول مرتبة زي الكتاب نفسه…'));
+ findRaheeqId().then(function(found){
+  var id=found.id;
+  var heads=collectHeadings(found.info,[]);
+  var seen={},uniq=[];
+  heads.forEach(function(h){var k=h.page+'|'+h.title;if(!seen[k]&&h.page>0){seen[k]=1;uniq.push(h);}});
+  uniq.sort(function(a,b){return a.page-b.page;});
+  if(uniq.length<10)throw new Error('noindex');
+  var maxPage=459;
+  var sections=uniq.map(function(h,i){
+   return {title:h.title,level:2,start:h.page,end:(uniq[i+1]?uniq[i+1].page-1:maxPage)};
+  });
+  var cache={};
+  function getPage(p){
+   if(cache[p])return Promise.resolve(cache[p]);
+   var urls=[
+    'https://api.turath.io/page?book_id='+id+'&pg='+p,
+    'https://api.turath.io/page?id='+id+'&pg='+p,
+    'https://api.turath.io/page?book_id='+id+'&page='+p
+   ];
+   var i=0;
+   return new Promise(function(resolve,reject){
+    (function next(){
+     if(i>=urls.length){reject(new Error('page'));return;}
+     turathJson(urls[i++]).then(function(j){
+      var txt=j.text||j.content||(j.page&&j.page.text)||(j.data&&j.data.text)||'';
+      if(!txt)throw new Error('empty');
+      cache[p]=stripHtml(txt);resolve(cache[p]);
+     }).catch(next);
+    })();
+   });
+  }
+  function getParas(idx){
+   var sec=sections[idx],pages=[];
+   for(var p=sec.start;p<=Math.min(sec.end,sec.start+24);p++)pages.push(p);
+   var out=[];
+   return pages.reduce(function(chain,p){
+    return chain.then(function(){return getPage(p).then(function(t){
+     t.split(/\n+/).forEach(function(par){if(par.trim())out.push(par.trim());});
+    }).catch(function(){});});
+   },Promise.resolve()).then(function(){return out;});
+  }
+  holder.innerHTML='';
+  reader(holder,{sections:sections,bmKey:'mirath11_raheeq_bm',getParas:getParas,
+   note:'الرحيق المختوم للشيخ صفي الرحمن المباركفوري، فصول مرتبة بترتيب الكتاب نفسه من أوله لآخره. اختر الفصل من الفهرس وامشِ بالسابق والتالي، والتطبيق بيحفظ مكانك.'});
+ }).catch(function(){
+  holder.innerHTML='';
+  holder.appendChild(el('div','mirath8-note','الرحيق المختوم في السيرة النبوية، للشيخ صفي الرحمن المباركفوري. التطبيق بيحفظ آخر صفحة وقفت عندها.'));
+  var page=g('mirath78_raheeq_page',1);
+  var label=el('div','mirath8-note','');holder.appendChild(label);
+  var frame=document.createElement('iframe');frame.className='m78-frame';holder.appendChild(frame);
+  function go(p){page=Math.max(1,Math.min(459,p));s('mirath78_raheeq_page',page);label.textContent='صفحة '+ar(page)+' من '+ar(459);frame.src='https://shamela.ws/book/9820/'+page;}
+  var nav=el('div','m11-nav');
+  var prev=el('button','miro-row-btn','⬅ الصفحة اللي قبلها');prev.onclick=function(){go(page-1);};
+  var next=el('button','miro-row-btn','الصفحة اللي بعدها ➡');next.onclick=function(){go(page+1);};
+  nav.appendChild(next);nav.appendChild(prev);holder.appendChild(nav);
+  go(page);
+ });
+}
+function hook11(){
+ var btns=document.querySelectorAll('button');
+ for(var i=0;i<btns.length;i++){
+  var t=btns[i].textContent||'';
+  if(btns[i].className.indexOf('miro-row-btn')===-1)continue;
+  if(!btns[i].dataset.m11r&&t.indexOf('رياض الصالحين')>-1){btns[i].dataset.m11r='1';btns[i].onclick=openRiyad11;}

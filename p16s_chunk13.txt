@@ -1,0 +1,43 @@
+  var upcoming=ev.filter(function(e){return e.at>now;})[0];
+  prayers.innerHTML='';
+  if(!today.length&&!upcoming){next.textContent='🕌 مواعيد الصلاة هتظهر هنا بعد ما تظبط المدينة والأذان من قسم المواقيت.';return;}
+  today.forEach(function(e){
+   var name=String(e.title||'صلاة').replace('أذان ','').replace('اذان ','');
+   var chip=el('div','m16-prayer'+(upcoming&&e.at===upcoming.at?' next':''),name+' '+fmtTime16(e.at));
+   prayers.appendChild(chip);
+  });
+  if(upcoming){
+   var diff=upcoming.at-now,hh2=Math.floor(diff/3600000),mm=Math.floor(diff%3600000/60000);
+   var nm=String(upcoming.title||'الصلاة').replace('أذان ','').replace('اذان ','');
+   next.textContent='🕌 الصلاة الجاية: '+nm+' الساعة '+fmtTime16(upcoming.at)+' (بعد '+ar(hh2)+' ساعة و'+ar(mm)+' دقيقة)';
+  }
+ }
+ paintPrayers();setInterval(paintPrayers,30000);
+ input.oninput=function(){
+  var q=norm(input.value.trim());results.innerHTML='';
+  if(q.length<2)return;
+  var found=searchIndex16.filter(function(it){return norm(it.text).indexOf(q)>-1||norm(it.kw||'').indexOf(q)>-1;}).slice(0,12);
+  if(!found.length){results.appendChild(el('div','mirath8-note','لا توجد نتائج، جرّب كلمة تانية.'));return;}
+  found.forEach(function(it){
+   var b=el('button','m16-item');
+   b.appendChild(el('span','m16-n','🔍'));
+   b.appendChild(document.createTextNode(it.text));
+   b.onclick=function(){input.value='';results.innerHTML='';it.fn();};
+   results.appendChild(b);
+  });
+ };
+}
+/* ---------- Vertical accordion sections ---------- */
+function harvest16(){
+ var hub=document.getElementById('mirath15-hub-row');
+ if(!hub)return null;
+ var cats=hub.querySelectorAll('.m15-cat');
+ if(cats.length<4)return null;
+ var out=[];
+ for(var i=0;i<cats.length;i++){
+  cats[i].click();
+  var ov=document.querySelector('.m15-overlay');
+  var items=[];
+  if(ov){
+   var btns=ov.querySelectorAll('.m15-item');
+   for(var j=0;j<btns.length;j++){

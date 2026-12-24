@@ -1,0 +1,58 @@
+function big15(body,text,fn){var b=el('button','miro-row-btn',text);b.style.width='100%';b.style.marginTop='12px';b.onclick=fn;body.appendChild(b);return b;}
+function item15(body,text,fn){var b=el('button','m15-item',text);b.onclick=fn;body.appendChild(b);return b;}
+function card15(body,title,text){var c=el('div','mirath7-reader-card');if(title)c.appendChild(el('h3',null,title));if(text){var p=el('p',null,text);p.style.lineHeight='2.1';p.style.textAlign='justify';c.appendChild(p);}body.appendChild(c);return c;}
+var audio15=null;
+function stop15(){try{if(audio15){audio15.pause();audio15=null;}}catch(e){}}
+function play15(surah,ayah,rep){
+ stop15();
+ var dir=g('mirath78_reciter','Husary_128kbps');
+ audio15=new Audio('https://everyayah.com/data/'+dir+'/'+pad3(surah)+pad3(ayah)+'.mp3');
+ audio15.onended=function(){if(rep>1)play15(surah,ayah,rep-1);};
+ var p=audio15.play();if(p&&p.catch)p.catch(function(){});
+}
+/* ---------- Mushaf Al-Aqsa ---------- */
+function ayahSheet15(surah,ayah){
+ var body=overlay15('الآية '+ar(ayah));
+ note15(body,'اسمع الآية بصوت الشيخ اللي اخترته، أو شوف تفسيرها الميسر.');
+ var sel=el('select','miro-select');
+ [['محمود خليل الحصري','Husary_128kbps'],['محمد صديق المنشاوي','Minshawy_Murattal_128kbps'],['عبد الباسط عبد الصمد','Abdul_Basit_Murattal_192kbps'],['مشاري راشد العفاسي','Alafasy_128kbps']].forEach(function(r){
+  var o=el('option',null,'بصوت: '+r[0]);o.value=r[1];
+  if(r[1]===g('mirath78_reciter','Husary_128kbps'))o.selected=true;
+  sel.appendChild(o);
+ });
+ sel.onchange=function(){s('mirath78_reciter',sel.value);};
+ body.appendChild(sel);
+ big15(body,'▶️ اسمع الآية',function(){play15(surah,ayah,1);});
+ big15(body,'🔁 كررها ٣ مرات للتحفيظ',function(){play15(surah,ayah,3);});
+ big15(body,'⏹️ وقف الصوت',function(){stop15();});
+ var holder=el('div');body.appendChild(holder);
+ big15(body,'📚 التفسير الميسر',function(){
+  holder.innerHTML='';note15(holder,'جاري تحميل التفسير…');
+  fetch('https://api.alquran.cloud/v1/ayah/'+surah+':'+ayah+'/ar.muyassar')
+   .then(function(r){return r.json();})
+   .then(function(j){holder.innerHTML='';if(j&&j.data&&j.data.text)card15(holder,'التفسير الميسر',j.data.text);else note15(holder,'التفسير مش متاح دلوقتي، حاول تاني.');})
+   .catch(function(){holder.innerHTML='';note15(holder,'التفسير محتاج نت.');});
+ });
+ big15(body,'🕌 ارجع لمصحف الأقصى',function(){openAqsa();});
+}
+function openAqsa(){
+ var body=overlay15('🕌 مصحف المسجد الأقصى');
+ note15(body,'نسخة مصحف المسجد الأقصى الفلسطينية، بخط الخطاط ساهر الكعبي، بالرسم العثماني، ٦٠٤ صفحة وكل صفحة ١٥ سطر زي المصحف المطبوع. دوس على أي آية عشان تسمعها وتشوف تفسيرها، واسحب يمين وشمال عشان تقلب الصفحات.');
+ var page=g('mirath15_aqsa_page',1),hide=g('mirath15_aqsa_hide',0),font=g('mirath15_aqsa_font',25);
+ var tools=el('div','m15-nav');body.appendChild(tools);
+ var minus=el('button','miro-row-btn','أ-'),plus=el('button','miro-row-btn','أ+');
+ var hid=el('button','miro-row-btn',hide?'👁️ إظهار النص':'🙈 إخفاء للتحفيظ');
+ tools.appendChild(minus);tools.appendChild(plus);tools.appendChild(hid);
+ var wrap=el('div');body.appendChild(wrap);
+ var nav=el('div','m15-nav');body.appendChild(nav);
+ var prev=el('button','miro-row-btn','◀ الصفحة اللي قبلها'),next=el('button','miro-row-btn','الصفحة اللي بعدها ▶');
+ nav.appendChild(prev);nav.appendChild(next);
+ var jumpRow=el('div','m15-nav');body.appendChild(jumpRow);
+ var jump=el('input','mirath8-input');jump.type='number';jump.placeholder='رقم الصفحة من ١ لـ ٦٠٤';jump.style.flex='2';
+ var go=el('button','miro-row-btn','روح للصفحة');
+ jumpRow.appendChild(jump);jumpRow.appendChild(go);
+ function render(data){
+  wrap.innerHTML='';
+  var ayahs=data.ayahs||[];
+  var pg=el('div','m15-aqsa');
+  pg.appendChild(el('div','m15-aqsa-head','🕌 مصحف المسجد الأقصى<br>الجزء '+ar(ayahs.length?ayahs[0].juz:'')+' • صفحة '+ar(page)+' من '+ar(604)));

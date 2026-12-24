@@ -1,0 +1,73 @@
+var RIYAD_BOOKS=[[679,'كتاب المقدمات'],[726,'كتاب الأدب'],[777,'كتاب أدب الطعام'],[812,'كتاب اللباس'],[843,'كتاب آداب النوم'],[893,'كتاب السلام'],[955,'كتاب عيادة المريض وتشييع الميت'],[990,'كتاب آداب السفر'],[1267,'كتاب الفضائل'],[1270,'كتاب الاعتكاف'],[1284,'كتاب الحج'],[1375,'كتاب الجهاد'],[1392,'كتاب العلم'],[1396,'كتاب حمد الله تعالى وشكره'],[1407,'كتاب الصلاة على رسول الله ﷺ'],[1464,'كتاب الأذكار'],[1510,'كتاب الدعوات'],[1807,'كتاب الأمور المنهي عنها'],[1868,'كتاب المنثورات والملح'],[1896,'كتاب الاستغفار']];
+function bookOf13(n){for(var i=0;i<RIYAD_BOOKS.length;i++){if(n<=RIYAD_BOOKS[i][0])return RIYAD_BOOKS[i][1];}return 'رياض الصالحين';}
+function hadithSections13(text){
+ var j=JSON.parse(text);
+ var hs=Array.isArray(j)?j:(j.hadiths||j.data||null);
+ if(!hs||hs.length<1000)return null;
+ var out=[];
+ hs.forEach(function(h){var t=h.arabic||h.text||'';if(t)out.push(t);});
+ if(out.length<1000)return null;
+ var k=-1;
+ for(var i=0;i<out.length;i++){if(norm(out[i]).indexOf('انما الاعمال بالنيات')>-1){k=i;break;}}
+ if(k>0)out=out.slice(k).concat(out.slice(0,k));
+ var sections=[];
+ for(var a=0;a<out.length;a+=50){
+  var b=Math.min(out.length,a+50),paras=[];
+  for(var n=a;n<b;n++)paras.push('الحديث '+ar(n+1)+': '+out[n]);
+  sections.push({title:bookOf13(a+1)+' — الأحاديث '+ar(a+1)+' إلى '+ar(b),level:bookOf13(a+1)!==bookOf13(a)?1:2,paras:paras});
+ }
+ return sections;
+}
+function openRiyad13(){
+ var body=overlay13('📚 رياض الصالحين');
+ var holder=el('div');body.appendChild(holder);
+ var prog=el('div','mirath8-note','جاري تحميل الكتاب مرتب زي الكتاب نفسه: كتاب المقدمات، باب الإخلاص…');
+ holder.appendChild(prog);
+ function done(sections,note){
+  holder.innerHTML='';
+  reader13(holder,{sections:sections,bmKey:'mirath13_riyad_bm',note:note});
+ }
+ function fail(){
+  holder.innerHTML='';
+  holder.appendChild(el('div','mirath8-note','الكتاب محتاج نت أول مرة عشان يتحمل ويتحفظ جوه التطبيق. اتأكد إن النت شغال وحاول تاني.'));
+  var r=el('button','miro-row-btn','🔄 حاول تاني');r.style.width='100%';r.onclick=openRiyad13;holder.appendChild(r);
+ }
+ var base='data/0676Nawawi/0676Nawawi.RiyadSalihin/0676Nawawi.RiyadSalihin.Shamela0012014-ara1.mARkdown';
+ var sources=[
+  {url:'https://cdn.jsdelivr.net/gh/openiti/release@master/'+base,kind:'text'},
+  {url:'https://raw.githubusercontent.com/openiti/release/master/'+base,kind:'text'},
+  {url:'https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@v1.2.0/db/by_book/other_books/RyadSalihin.json',kind:'hadith'},
+  {url:'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-riyadussalihin.min.json',kind:'hadith'}
+ ];
+ function use(kind,text){
+  var sections=kind==='text'?parseRiyad13(text):hadithSections13(text);
+  if(!sections)throw new Error('parse');
+  done(sections,kind==='text'
+   ?'رياض الصالحين للإمام النووي، مرتب بترتيب الكتاب نفسه: الكتب ثم الأبواب، وكل باب بآياته وأحاديثه. اختر من الفهرس أو امشِ بالسابق والتالي.'
+   :'رياض الصالحين للإمام النووي كامل ومرتب من أوله: كتاب المقدمات وأول حديث إنما الأعمال بالنيات، وكتاب الأدب من الحديث ٦٨٠. اختر من الفهرس أو امشِ بالسابق والتالي.');
+ }
+ idbGet('riyad13').then(function(cached){
+  if(cached){try{var c=JSON.parse(cached);use(c.kind,c.text);return;}catch(e){}}
+  var i=0;
+  (function next(){
+   if(i>=sources.length){fail();return;}
+   var src=sources[i++];
+   getText(src.url,45000,prog,'رياض الصالحين').then(function(t){
+    use(src.kind,t);
+    idbSet('riyad13',JSON.stringify({kind:src.kind,text:t}));
+   }).catch(next);
+  })();
+ });
+}
+function strip13(x){
+ var d=document.createElement('div');
+ d.innerHTML=String(x||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n').replace(/<\/div>/gi,'\n');
+ return (d.textContent||'').replace(/ /g,' ');
+}
+function heads13(node,out){
+ if(!node)return out;
+ if(Array.isArray(node)){node.forEach(function(n){heads13(n,out);});return out;}
+ if(typeof node==='object'){
+  var title=node.title||node.name||node.heading;
+  var page=node.page!=null?node.page:(node.pg!=null?node.pg:node.page_number);
+  if(title&&page!=null&&String(title).length<160)out.push({title:String(title).trim(),page:parseInt(page,10)});

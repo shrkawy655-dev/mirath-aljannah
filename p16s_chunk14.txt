@@ -1,0 +1,36 @@
+    (function(btn){items.push({text:(btn.textContent||'').trim(),fn:function(){btn.click();}});})(btns[j]);
+   }
+   ov.remove();
+  }
+  out.push(items);
+ }
+ return out;
+}
+var built16=false;
+function buildSections16(){
+ if(built16)return true;
+ var tools=document.getElementById('miro-home-tools');
+ var hub=document.getElementById('mirath15-hub-row');
+ if(!tools||!hub)return false;
+ var harvested=harvest16();
+ if(!harvested)return false;
+ buildTop16(tools);
+ hub.style.display='none';
+ var bm=bm16();
+ var quranFixed=[
+  {text:'📌 أكمل من حيث وقفت في المصحف'+(bm&&SURAHS16[bm.s-1]?' ('+SURAHS16[bm.s-1].name+' '+ar(bm.a)+')':''),fn:function(){var b=bm16();if(b)openSurah16(b.s,b.a);else openMushaf16();},kw:'وقفت هنا علامة حفظ مكان'},
+  {text:'🔊 المصحف بالصوت وتحديد الآيات',fn:function(){openMushaf16();},kw:'تحديد ايات من الى سماع تحفيظ تكرار'}
+ ];
+ var quran=quranFixed.concat(harvested[0].filter(function(it){return it.text.indexOf('المصحف بالصوت')===-1;}));
+ var friday=[
+  {text:'📖 سورة الكهف',fn:function(){openSurah16(18,0);},kw:'الكهف جمعة نور'},
+  {text:'🌙 سنن يوم الجمعة كلها',fn:function(){openFridaySunan16();},kw:'سنن الجمعة غسل تبكير خطبة'},
+  {text:'🤲 الصلاة على النبي ﷺ',fn:function(){openSalawat16();},kw:'صلاة على النبي عداد'},
+  {text:'⏰ ساعة الإجابة يوم الجمعة',fn:function(){openFridayHour16();},kw:'ساعة الاجابة دعاء عصر'}
+ ];
+ var settings=[{text:'🔔 ذكر كل نص ساعة والتطبيق مقفول',fn:function(){openDhikr16();},kw:'ذكر نص ساعة مقفول اشعارات صوت اللهم صل سبحان الله الله اكبر'}].concat(harvested[3]);
+ var sections=[
+  {title:'📖 القرآن والمصحف',sub:'المصحف والتفسير والختمة ووقفت هنا',items:quran},
+  {title:'🌙 يوم الجمعة',sub:'سورة الكهف وسنن الجمعة وساعة الإجابة',items:friday},
+  {title:'🤲 الأذكار والدعاء',sub:'أذكار وأدعية ورقية',items:harvested[1]},
+  {title:'📚 القصص والكتب',sub:'قصص الأنبياء والصحابة والكتب',items:harvested[2]},

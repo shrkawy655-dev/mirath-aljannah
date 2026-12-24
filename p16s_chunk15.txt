@@ -1,0 +1,47 @@
+  {title:'⚙️ المواقيت والأذان والمنبهات',sub:'أذان وذكر وتنبيهات وأدوات',items:settings}
+ ];
+ searchIndex16=[];
+ sections.forEach(function(sec){sec.items.forEach(function(it){searchIndex16.push(it);});});
+ SURAHS16.forEach(function(su,i){
+  searchIndex16.push({text:'📖 سورة '+su.name,fn:(function(n){return function(){openSurah16(n,0);};})(i+1),kw:'سورة قران مصحف'});
+ });
+ FRIDAY16.forEach(function(it){
+  searchIndex16.push({text:'🌙 '+it[0],fn:function(){openFridaySunan16();},kw:'جمعة سنن'});
+ });
+ var acc=el('div','m16-acc');acc.id='mirath16-acc';
+ sections.forEach(function(sec,si){
+  var box=el('div','m16-sec');
+  var head=el('button','m16-head');
+  head.appendChild(el('span','m16-num',ar(si+1)));
+  var ht=el('span');
+  ht.appendChild(document.createTextNode(sec.title));
+  ht.appendChild(el('small',null,sec.sub));
+  head.appendChild(ht);
+  var arrow=el('span','m16-arrow','◀');head.appendChild(arrow);
+  var bodyEl=el('div','m16-body');
+  sec.items.forEach(function(it,ii){
+   var b=el('button','m16-item');
+   b.appendChild(el('span','m16-n',ar(ii+1)));
+   b.appendChild(document.createTextNode(it.text));
+   b.onclick=it.fn;
+   bodyEl.appendChild(b);
+  });
+  head.onclick=function(){
+   var wasOpen=box.classList.contains('open');
+   var all=acc.querySelectorAll('.m16-sec');
+   for(var k=0;k<all.length;k++){all[k].classList.remove('open');}
+   var arrows=acc.querySelectorAll('.m16-arrow');
+   for(var k2=0;k2<arrows.length;k2++){arrows[k2].textContent='◀';}
+   if(!wasOpen){box.classList.add('open');arrow.textContent='▼';}
+  };
+  box.appendChild(head);box.appendChild(bodyEl);acc.appendChild(box);
+ });
+ tools.insertBefore(acc,hub);
+ built16=true;
+ return true;
+}
+document.addEventListener('click',function(e){
+ var b=e.target;
+ while(b&&b.tagName!=='BUTTON')b=b.parentNode;
+ if(!b)return;
+ var t=b.textContent||'';

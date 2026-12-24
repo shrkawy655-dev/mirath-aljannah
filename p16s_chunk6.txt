@@ -1,0 +1,39 @@
+ clearBtn.onclick=function(){stop16();selStart=0;selEnd=0;paint();};
+ function render(data){
+  holder.innerHTML='';spans={};
+  var card=el('div','mirath7-reader-card');
+  card.appendChild(el('h3',null,'سورة '+su.name));
+  var tx=el('div','m15-text');tx.style.fontSize='21px';card.appendChild(tx);
+  holder.appendChild(card);
+  (data.ayahs||[]).forEach(function(a){
+   var t=String(a.text||'');
+   if(a.numberInSurah===1&&n!==1&&n!==9)t=t.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\s*/,'');
+   var span=el('span','m16-ayah',t+' ');
+   span.appendChild(el('span','m15-num','﴿'+ar(a.numberInSurah)+'﴾ '));
+   spans[a.numberInSurah]=span;
+   (function(an){span.onclick=function(){
+    if(!selStart||selEnd){selStart=an;selEnd=0;}
+    else if(an>=selStart){selEnd=an;}
+    else{selEnd=selStart;selStart=an;}
+    paint();
+   };})(a.numberInSurah);
+   tx.appendChild(span);
+  });
+  paint();
+  if(focusAyah&&spans[focusAyah])setTimeout(function(){spans[focusAyah].scrollIntoView({behavior:'smooth',block:'center'});},350);
+ }
+ var key='mirath_surah_v64_'+n,cached=g(key,null);
+ if(cached&&cached.ayahs){render(cached);return;}
+ note16(holder,'جاري تحميل السورة…');
+ fetch('https://api.alquran.cloud/v1/surah/'+n+'/quran-simple')
+  .then(function(r){return r.json();})
+  .then(function(j){if(j&&j.data){try{s(key,j.data);}catch(e){}render(j.data);}else{holder.innerHTML='';note16(holder,'حصلت مشكلة، حاول تاني.');}})
+  .catch(function(){holder.innerHTML='';note16(holder,'السورة محتاجة نت أول مرة عشان تتحمل وتتحفظ.');});
+}
+
+/* ---------- Friday section ---------- */
+var FRIDAY16=[
+['قراءة سورة الكهف','من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين.'],
+['الغسل','غسل يوم الجمعة واجب على كل محتلم، وهو من آكد السنن قبل الذهاب للصلاة.'],
+['التطيب والسواك','يتطيب بأطيب ما يجد، ويستاك، ويقص أظفاره ويحسن هيئته.'],
+['لبس أحسن الثياب','يلبس أحسن ثيابه، والأبيض أفضل، ويتزين للجمعة.'],
