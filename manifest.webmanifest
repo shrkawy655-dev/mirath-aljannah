@@ -1,26 +1,29 @@
 {
   "name": "ميراث الجنة",
   "short_name": "ميراث الجنة",
-  "description": "أذكار ومواقيت صلاة ومصحف ومسبحة",
+  "description": "المصحف الشريف، أذكار الصباح والمساء، مواقيت الصلاة، الأذان، القبلة، رياض الصالحين، الأربعون النووية، المسبحة، ويوم الجمعة.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": ".",
-  "scope": ".",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#07392a",
-  "theme_color": "#07392a",
+  "orientation": "portrait",
+  "background_color": "#053324",
+  "theme_color": "#053324",
+  "categories": ["lifestyle", "education", "books"],
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }

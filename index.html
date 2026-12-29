@@ -1,369 +1,110 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ميراث الجنة</title>
-<!--
-  ميراث الجنة - ملف واحد جاهز للرفع على GitHub Pages
-  - لا يوجد كود خانة صاحب التطبيق ولا مراقبات DOM دائمة (سبب التعليق السابق).
-  - أصوات الأذان: ضع ملفات mp3 في مجلد adhan بجانب هذا الملف بالأسماء:
-    mishary.mp3, qatami.mp3, muaiqly.mp3, abdulbasit.mp3, minshawi.mp3, nufais.mp3, sobhi.mp3
-  - نصوص الكتب الكاملة تُضاف في بيانات BOOKS أسفل الملف أو من ملفات البيانات المنفصلة.
--->
-<style>
-:root{--green:#063d2a;--green2:#0a5c3f;--gold:#c9a13b;--gold2:#ffe9a8;--cream:#fffaf0;--ink:#123}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--cream);color:var(--ink);padding:12px 12px 92px}
-.card{background:linear-gradient(160deg,var(--green2),var(--green));border:2px solid var(--gold);border-radius:26px;color:#fff;padding:20px 14px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-.clock{font-size:44px;font-weight:900;color:var(--gold2);line-height:1.2}
-.date{font-size:19px;font-weight:800;margin-top:6px}
-.next{font-size:20px;font-weight:900;color:#ffd76a;margin-top:12px;line-height:1.7}
-.prayers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.prayer{border:1.5px solid rgba(255,233,168,.65);border-radius:16px;padding:11px 6px;font-size:17px;font-weight:800;background:rgba(255,255,255,.06)}
-.prayer.on{background:#ffd76a;color:#123;border-color:#ffd76a}
-.search{width:100%;margin:14px 0;padding:16px;border:2px solid var(--gold);border-radius:18px;font-size:18px;font-family:inherit;background:#fff;text-align:center}
-.quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
-.quick button,.sec-head,.item,.bigbtn{font-family:inherit;cursor:pointer}
-.quick button{background:linear-gradient(160deg,var(--green2),var(--green));color:var(--gold2);border:2px solid var(--gold);border-radius:18px;padding:16px 4px;font-size:18px;font-weight:900}
-.sec{border:2px solid var(--gold);border-radius:20px;overflow:hidden;margin-bottom:12px;background:#fff}
-.sec-head{width:100%;display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,var(--green2),var(--green));color:#fff;border:0;padding:16px;text-align:right}
-.sec-num{background:#ffd76a;color:#123;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex:0 0 auto}
-.sec-title{font-size:21px;font-weight:900;flex:1}
-.sec-sub{font-size:14px;opacity:.9;font-weight:700}
-.sec-body{display:none;padding:10px}
-.sec.open .sec-body{display:block}
-.item{width:100%;display:flex;gap:10px;align-items:center;background:#fffdf4;border:1.5px solid rgba(201,161,59,.55);border-radius:14px;padding:13px;margin-bottom:8px;font-size:17px;font-weight:800;text-align:right;color:var(--ink)}
-.item .n{background:var(--green);color:var(--gold2);width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 auto}
-.view{display:none}
-.view.on{display:block}
-.panel{background:#fff;border:2px solid var(--gold);border-radius:20px;padding:18px;line-height:2;font-size:18px}
-.panel h2{margin:0 0 10px;color:var(--green);font-size:24px}
-.bigbtn{display:block;width:100%;background:linear-gradient(160deg,var(--green2),var(--green));color:var(--gold2);border:2px solid var(--gold);border-radius:16px;padding:14px;font-size:18px;font-weight:900;margin:10px 0}
-.bigbtn.gold{background:#ffd76a;color:#123}
-select,input[type=number]{font-family:inherit;font-size:17px;padding:10px;border:1.5px solid var(--gold);border-radius:12px;margin:4px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1.5px solid #e5d9b8;display:grid;grid-template-columns:repeat(5,1fr);z-index:50}
-.nav button{background:none;border:0;font-family:inherit;font-size:14px;font-weight:800;color:#567;padding:10px 2px 12px;cursor:pointer}
-.nav button span{display:block;font-size:22px}
-.nav button.on{color:var(--green)}
-.tasbih{font-size:64px;font-weight:900;text-align:center;color:var(--green)}
-.needle{width:170px;height:170px;border:3px solid var(--gold);border-radius:50%;margin:16px auto;position:relative;background:#fffdf4}
-.needle i{position:absolute;left:50%;top:8px;width:6px;height:74px;background:var(--green);border-radius:6px;transform-origin:50% 77px}
-.needle b{position:absolute;left:50%;top:2px;transform:translateX(-50%);font-size:22px}
-.muted{color:#678;font-size:15px}
-.footer{text-align:center;color:#789;font-size:13px;margin-top:16px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ميراث الجنة — القرآن والأذكار ومواقيت الصلاة</title>
+  <meta name="description" content="تطبيق ميراث الجنة: المصحف الشريف بالرسم العثماني، 28 قسم أذكار أوفلاين، مواقيت الصلاة، الأذان، القبلة، رياض الصالحين، الأربعون النووية، المسبحة، وسنن يوم الجمعة.">
+  <meta name="theme-color" content="#053324">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ميراث الجنة">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;500;700;800;900&display=swap">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="app-shell">
+    <header class="topbar">
+      <h1 class="brand">
+        <img src="icon-192.png" alt="شعار ميراث الجنة" width="34" height="34">
+        <span>ميراث الجنة</span>
+      </h1>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnShareTop" type="button" title="شارك التطبيق" aria-label="شارك التطبيق">📤</button>
+        <button class="icon-btn" id="btnTheme" type="button" title="الوضع الليلي" aria-label="تبديل الوضع الليلي">🌙</button>
+        <button class="icon-btn" id="btnSettings" type="button" title="الإعدادات" aria-label="الإعدادات">⚙️</button>
+      </div>
+    </header>
 
-<div id="homeView">
-  <div class="card">
-    <div class="clock" id="clock">--:--</div>
-    <div class="date" id="gDate"></div>
-    <div class="date" id="hDate"></div>
-    <div class="next" id="nextPrayer">الصلاة الجاية: …</div>
-    <div class="prayers" id="prayers"></div>
+    <div class="banner" id="updateBanner" role="status">
+      <span id="updateText">تتوفر نسخة جديدة من التطبيق</span>
+      <div style="display:flex;gap:6px">
+        <button id="btnApplyUpdate" type="button">تحديث الآن</button>
+        <button class="banner-x" id="btnDismissUpdate" type="button" aria-label="إغلاق">✕</button>
+      </div>
+    </div>
+
+    <div class="banner" id="installBanner">
+      <span>ثبّت «ميراث الجنة» على شاشة الموبايل</span>
+      <div style="display:flex;gap:6px">
+        <button id="btnInstallApp" type="button">تثبيت</button>
+        <button class="banner-x" id="btnDismissInstall" type="button" aria-label="إغلاق">✕</button>
+      </div>
+    </div>
+
+    <main id="homeView" class="view on">
+      <section class="hero" aria-label="الساعة ومواقيت الصلاة">
+        <div class="hero-top">
+          <span id="versionTag">الإصدار 8.0.0</span>
+          <button class="city-pill" id="cityBtn" type="button">📍 القاهرة</button>
+        </div>
+        <div class="clock" id="clock">--:--:--</div>
+        <div class="date-line" id="gDate"></div>
+        <div class="date-line" id="hDate"></div>
+        <div class="next-prayer" id="nextPrayer">جاري حساب الصلاة القادمة…</div>
+        <div class="prayers-grid" id="prayersGrid"></div>
+      </section>
+
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input class="search-input" id="searchInput" type="search" placeholder="ابحث في القرآن، الأذكار، السور، الكتب…" autocomplete="off">
+        <button class="search-clear" id="searchClear" type="button" aria-label="مسح البحث">✕</button>
+      </div>
+
+      <div class="search-results" id="searchResults" hidden></div>
+
+      <div class="quick-row">
+        <button class="quick-btn" id="btnQibla" type="button"><span class="q-ic">🕋</span><span>القبلة</span></button>
+        <button class="quick-btn" id="btnAdhan" type="button"><span class="q-ic">🕌</span><span>الأذان</span></button>
+        <button class="quick-btn" id="btnLocate" type="button"><span class="q-ic">📍</span><span>الموقع</span></button>
+      </div>
+
+      <div id="resumeSlot"></div>
+      <div id="sectionsWrap"></div>
+
+      <div class="footer" id="appFooter">ميراث الجنة • صدقة جارية بإذن الله</div>
+    </main>
+
+    <section id="subView" class="view" aria-live="polite">
+      <div class="sub-header">
+        <button class="btn ghost sm" id="btnBack" type="button" aria-label="رجوع">→ رجوع</button>
+        <h2 class="sub-title" id="subTitle"></h2>
+        <button class="btn ghost sm" id="btnSubFav" type="button" hidden aria-label="المفضلة">☆</button>
+      </div>
+      <div class="panel" id="subPanel"></div>
+    </section>
   </div>
 
-  <input class="search" id="search" type="text" placeholder="🔍 ابحث عن أي حاجة في التطبيق…">
+  <nav class="nav" aria-label="التنقل الرئيسي">
+    <button class="on" data-tab="home" type="button"><span>🏠</span>الرئيسية</button>
+    <button data-tab="morning" type="button"><span>☀️</span>الصباح</button>
+    <button data-tab="evening" type="button"><span>🌙</span>المساء</button>
+    <button data-tab="tasbih" type="button"><span>📿</span>المسبحة</button>
+    <button data-tab="favs" type="button"><span>⭐</span>المفضلة</button>
+  </nav>
 
-  <div class="quick">
-    <button onclick="openQibla()">🕋 القبلة</button>
-    <button onclick="openAdhan()">🕌 الأذان</button>
-    <button onclick="locate(true)">📍 تحديد الموقع</button>
-  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <audio id="ayahAudio" preload="none"></audio>
+  <audio id="adhanAudio" preload="none"></audio>
+  <canvas id="shareCanvas" width="1080" height="1080"></canvas>
 
-  <div id="sections"></div>
-  <div class="footer">ميراث الجنة</div>
-</div>
-
-<div id="subView" class="view">
-  <button class="bigbtn gold" onclick="goBack()">➡ رجوع</button>
-  <div class="panel" id="subPanel"></div>
-</div>
-
-<nav class="nav">
-  <button class="on" onclick="goHome(this)"><span>🏠</span>الرئيسية</button>
-  <button onclick="openItemById('morning',this)"><span>☀️</span>الصباح</button>
-  <button onclick="openItemById('evening',this)"><span>🌙</span>المساء</button>
-  <button onclick="openTasbih(this)"><span>📿</span>المسبحة</button>
-  <button onclick="openFavs(this)"><span>⭐</span>المفضلة</button>
-</nav>
-
-<script>
-"use strict";
-/* ---------- أدوات ---------- */
-const $=id=>document.getElementById(id);
-const ar=x=>String(x).replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
-             set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const norm=s=>(s||"").replace(/[ً-ٰٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim();
-
-/* ---------- المحتوى ---------- */
-const SURAHS=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
-
-const BOOKS={
- riyad:{title:"📚 رياض الصالحين",intro:"كتاب الإمام النووي رحمه الله، مرتب كالكتاب نفسه بأبوابه. اختر الباب للقراءة، وموضعك يتحفظ تلقائيًا.",
-  chapters:["باب الإخلاص وإحضار النية","باب التوبة","باب الصبر","باب الصدق","باب المراقبة","باب التقوى","باب اليقين والتوكل","باب الاستقامة","باب التفكر في عظيم مخلوقات الله","باب المبادرة إلى الخيرات","باب المجاهدة","باب الحث على الازدياد من الخير في أواخر العمر","باب بيان كثرة طرق الخير","باب الاقتصاد في الطاعة","باب المحافظة على الأعمال","باب الأمر بالمحافظة على السنة وآدابها","باب وجوب الانقياد لحكم الله","باب النهي عن البدع ومحدثات الأمور","باب فيمن سن سنة حسنة أو سيئة"]},
- raheeq:{title:"🌙 الرحيق المختوم",intro:"سيرة النبي ﷺ للشيخ صفي الرحمن المباركفوري رحمه الله، مرتبة كالكتاب نفسه بفصولها.",
-  chapters:["موقع العرب وأقوامها","الحكم والامارات في العرب","ديانات العرب","لمحات من المجتمع العربي الجاهلي","نسب النبي ﷺ وأسرته","المولد وأربعون عامًا قبل النبوة","في ظلال النبوة والرسالة","المرحلة المكية: الدعوة السرية","المرحلة المكية: الدعوة جهرًا","الهجرة إلى الحبشة","مقاطعة بني هاشم","عام الحزن","الطائف والإسراء والمعراج","بيعة العقبة الأولى والثانية","الهجرة إلى المدينة","بناء المجتمع المدني","غزوات النبي ﷺ","صلح الحديبية","فتح مكة","حجة الوداع","الوفاة"]},
- arbaeen:{title:"📖 الأربعون النووية",intro:"أربعون حديثًا جمعها الإمام النووي رحمه الله عليها مدار الإسلام.",
-  chapters:["١ إنما الأعمال بالنيات","٢ حديث جبريل: الإسلام والإيمان والإحسان","٣ بني الإسلام على خمس","٤ خلق الإنسان وكتابة رزقه وأجله","٥ من أحدث في أمرنا هذا ما ليس منه فهو رد","٦ الحلال بين والحرام بين","٧ الدين النصيحة","٨ أمرت أن أقاتل الناس حتى يشهدوا","٩ ما نهيتكم عنه فاجتنبوه","١٠ إن الله طيب لا يقبل إلا طيبًا"]}
-};
-
-const SECTIONS=[
- {title:"📖 القرآن والمصحف",sub:"المصحف والتفسير والختمة ووقفت هنا",items:[
-   {id:"mushaf",t:"المصحف الشريف (رسم عثماني)",fn:openMushaf},
-   {id:"kahf",t:"سورة الكهف",body:"سورة الكهف نور ما بين الجمعتين. قال النبي ﷺ: «من قرأ سورة الكهف في يوم الجمعة أضاء له من النور ما بين الجمعتين».\n\nافتحها من المصحف: السورة رقم ١٨، وحدد الآيات من ١ إلى آخرها واحفظ موضعك في «وقفت هنا»."},
-   {id:"bookmark",t:"وقفت هنا",fn:showBookmark},
-   {id:"khatma",t:"الختمة",fn:openKhatma}
- ]},
- {title:"🕌 يوم الجمعة",sub:"سورة الكهف وكل سنن الجمعة",items:[
-   {id:"friday",t:"سنن يوم الجمعة",body:"من سنن يوم الجمعة:\n• الاغتسال والتطيب ولبس أحسن الثياب\n• التبكير إلى المسجد\n• قراءة سورة الكهف\n• الإكثار من الصلاة على النبي ﷺ\n• تحري ساعة الإجابة، وأرجاها آخر ساعة بعد العصر\n• الإنصات للخطبة وترك اللغو\n• قراءة سورتي السجدة والإنسان في فجر الجمعة"}
- ]},
- {title:"🤲 الأدعية والأذكار",sub:"أذكار الصباح والمساء وكنوز من الجنة",items:[
-   {id:"morning",t:"أذكار الصباح",body:"أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.\n\nاللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور.\n\nرضيت بالله ربًا وبالإسلام دينًا وبمحمد ﷺ نبيًا (ثلاث مرات).\n\nبسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم (ثلاث مرات)."},
-   {id:"evening",t:"أذكار المساء",body:"أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.\n\nاللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير.\n\nرضيت بالله ربًا وبالإسلام دينًا وبمحمد ﷺ نبيًا (ثلاث مرات).\n\nبسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم (ثلاث مرات)."},
-   {id:"kunuz",t:"كنوز من الجنة",body:"قال النبي ﷺ: «ألا أدلك على كنز من كنوز الجنة؟ لا حول ولا قوة إلا بالله».\n\nوقال ﷺ: «كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم».\n\nوقال ﷺ: «من قال سبحان الله وبحمده في يوم مائة مرة حطت خطاياه وإن كانت مثل زبد البحر»."},
-   {id:"tasbihItem",t:"المسبحة",fn:()=>openTasbih()}
- ]},
- {title:"📚 القصص والكتب",sub:"رياض الصالحين والرحيق المختوم وقصص الأنبياء",items:[
-   {id:"riyad",t:"رياض الصالحين",fn:()=>openBook("riyad")},
-   {id:"raheeq",t:"الرحيق المختوم",fn:()=>openBook("raheeq")},
-   {id:"arbaeen",t:"الأربعون النووية",fn:()=>openBook("arbaeen")},
-   {id:"prophets",t:"قصص الأنبياء",fn:openProphets},
-   {id:"sahaba",t:"قصص الصحابة",body:"قصص الصحابة رضي الله عنهم تُستكمل من كتب السير المعتمدة، وتُضاف هنا فصلًا فصلًا مرتبة كما في الكتب."},
-   {id:"duaProphets",t:"أدعية الأنبياء",body:"دعاء آدم عليه السلام: «ربنا ظلمنا أنفسنا وإن لم تغفر لنا وترحمنا لنكونن من الخاسرين».\n\nدعاء يونس عليه السلام: «لا إله إلا أنت سبحانك إني كنت من الظالمين».\n\nدعاء زكريا عليه السلام: «رب لا تذرني فردًا وأنت خير الوارثين».\n\nدعاء أيوب عليه السلام: «أني مسني الضر وأنت أرحم الراحمين»."}
- ]}
-];
-
-/* ---------- بناء الأقسام ---------- */
-const secWrap=$("sections");
-SECTIONS.forEach((sec,si)=>{
-  const d=document.createElement("div");d.className="sec"+(si===0?" open":"");
-  const head=document.createElement("button");head.className="sec-head";
-  head.innerHTML=`<span class="sec-num">${ar(si+1)}</span><span class="sec-title">${sec.title}<div class="sec-sub">${sec.sub}</div></span><span>◀</span>`;
-  head.onclick=()=>d.classList.toggle("open");
-  const body=document.createElement("div");body.className="sec-body";
-  sec.items.forEach((it,ii)=>{
-    const b=document.createElement("button");b.className="item";b.dataset.search=norm(it.t);
-    b.innerHTML=`<span class="n">${ar(ii+1)}</span><span>${it.t}</span>`;
-    b.onclick=()=>openItem(it);
-    body.appendChild(b);
-  });
-  d.appendChild(head);d.appendChild(body);secWrap.appendChild(d);
-});
-
-/* ---------- البحث ---------- */
-$("search").addEventListener("input",e=>{
-  const q=norm(e.target.value);
-  document.querySelectorAll(".sec").forEach(sec=>{
-    let any=false;
-    sec.querySelectorAll(".item").forEach(it=>{
-      const show=!q||it.dataset.search.includes(q);
-      it.style.display=show?"flex":"none"; if(show)any=true;
-    });
-    sec.style.display=any?"block":"none";
-    if(q&&any)sec.classList.add("open");
-  });
-});
-
-/* ---------- التنقل والرجوع داخل التطبيق ---------- */
-let stack=[];
-function showPanel(html,push=true){
-  if(push)stack.push(html);
-  $("homeView").style.display="none";
-  $("subView").classList.add("on");
-  $("subPanel").innerHTML=html;
-  window.scrollTo(0,0);
-  try{history.pushState({app:1},"")}catch(e){}
-}
-function goBack(){
-  stack.pop();
-  if(stack.length){$("subPanel").innerHTML=stack[stack.length-1];window.scrollTo(0,0);}
-  else{$("subView").classList.remove("on");$("homeView").style.display="block";window.scrollTo(0,0);}
-}
-function goHome(btn){
-  stack=[];$("subView").classList.remove("on");$("homeView").style.display="block";
-  setNav(btn);window.scrollTo(0,0);
-}
-window.addEventListener("popstate",()=>{
-  if(stack.length)goBack();
-  try{history.pushState({app:1},"")}catch(e){} /* الرجوع لا يخرج من التطبيق */
-});
-try{history.pushState({app:1},"")}catch(e){}
-function setNav(btn){if(!btn)return;document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");}
-
-function favBtn(id,title){return `<button class="bigbtn" onclick="toggleFav('${id}','${title.replace(/'/g,"")}')">⭐ المفضلة</button>`}
-window.toggleFav=(id,title)=>{
-  let favs=store.get("favs",[]);
-  if(favs.some(f=>f.id===id)){favs=favs.filter(f=>f.id!==id);alert("اتشالت من المفضلة");}
-  else{favs.push({id,title});alert("اتضافت للمفضلة ⭐");}
-  store.set("favs",favs);
-};
-function openItem(it){
-  if(it.fn)return it.fn();
-  showPanel(`<h2>${it.t}</h2><div style="white-space:pre-line">${it.body||""}</div>${favBtn(it.id,it.t)}`);
-}
-function findItem(id){for(const s of SECTIONS)for(const it of s.items)if(it.id===id)return it;return null;}
-function openItemById(id,btn){setNav(btn);const it=findItem(id);if(it)openItem(it);}
-function openFavs(btn){
-  setNav(btn);const favs=store.get("favs",[]);
-  showPanel(`<h2>⭐ المفضلة</h2>`+(favs.length?favs.map(f=>`<button class="item" onclick="openItemById('${f.id}')"><span>${f.title}</span></button>`).join(""):"لسه مفيش حاجة في المفضلة."));
-}
-
-/* ---------- المصحف ووقفت هنا والختمة ---------- */
-function openMushaf(){
-  const saved=store.get("bookmark",null);
-  const opts=SURAHS.map((s,i)=>`<option value="${i+1}">${ar(i+1)} - سورة ${s}</option>`).join("");
-  showPanel(`<h2>📖 المصحف الشريف</h2>
-  <p class="muted">اختر السورة وحدد الآيات من آية إلى آية، واحفظ موضعك في «وقفت هنا».</p>
-  ${saved?`<p>📌 وقفت هنا: سورة ${SURAHS[saved.surah-1]}، من آية ${ar(saved.from)} إلى آية ${ar(saved.to)}</p>`:""}
-  <label>السورة <select id="surahSel">${opts}</select></label><br>
-  <label>من آية <input type="number" id="ayahFrom" value="1" min="1" style="width:90px"></label>
-  <label>إلى آية <input type="number" id="ayahTo" value="10" min="1" style="width:90px"></label>
-  <button class="bigbtn gold" onclick="saveBookmark()">📌 احفظ: وقفت هنا</button>
-  <p class="muted">نص المصحف بالرسم العثماني وصفحة كاملة بالسحب يُربط بملفات المصحف في المشروع.</p>`);
-  if(saved){$("surahSel").value=saved.surah;$("ayahFrom").value=saved.from;$("ayahTo").value=saved.to;}
-}
-window.saveBookmark=()=>{
-  const surah=+$("surahSel").value,from=Math.max(1,+$("ayahFrom").value||1),to=Math.max(from,+$("ayahTo").value||from);
-  store.set("bookmark",{surah,from,to});
-  alert(`اتحفظ 📌 وقفت هنا: سورة ${SURAHS[surah-1]} من آية ${ar(from)} إلى آية ${ar(to)}`);
-};
-function showBookmark(){
-  const s=store.get("bookmark",null);
-  showPanel(`<h2>📌 وقفت هنا</h2>`+(s?`<p>سورة ${SURAHS[s.surah-1]}، من آية ${ar(s.from)} إلى آية ${ar(s.to)}</p><button class="bigbtn" onclick="openMushaf()">كمّل من هنا</button>`:"لسه محفظتش موضع. افتح المصحف وحدد الآيات ودوس «وقفت هنا»."));
-}
-function openKhatma(){
-  const done=store.get("khatmaDay",0);
-  showPanel(`<h2>🌙 الختمة</h2><p>ختمة في ٣٠ يوم: جزء كل يوم. انت في اليوم ${ar(done)} من ${ar(30)}.</p>
-  <button class="bigbtn gold" onclick="store.set('khatmaDay',Math.min(30,(store.get('khatmaDay',0)+1)));openKhatma()">خلصت جزء النهاردة ✅</button>
-  <button class="bigbtn" onclick="store.set('khatmaDay',0);openKhatma()">ابدأ ختمة جديدة</button>`);
-}
-
-/* ---------- الكتب والقصص ---------- */
-function openBook(key){
-  const b=BOOKS[key],pos=store.get("book_"+key,0);
-  showPanel(`<h2>${b.title}</h2><p>${b.intro}</p>
-  ${pos?`<p>📌 آخر موضع: ${b.chapters[pos]}</p>`:""}
-  ${b.chapters.map((c,i)=>`<button class="item" onclick="openChapter('${key}',${i})"><span class="n">${ar(i+1)}</span><span>${c}</span></button>`).join("")}
-  ${favBtn(key,b.title)}`);
-}
-window.openChapter=(key,i)=>{
-  const b=BOOKS[key];store.set("book_"+key,i);
-  showPanel(`<h2>${b.chapters[i]}</h2><p class="muted">نص هذا الباب يُقرأ من بيانات الكتاب الكاملة في المشروع، وموضعك اتحفظ هنا تلقائيًا.</p>
-  ${i>0?`<button class="bigbtn" onclick="openChapter('${key}',${i-1})">➡ السابق</button>`:""}
-  ${i<b.chapters.length-1?`<button class="bigbtn gold" onclick="openChapter('${key}',${i+1})">التالي ⬅</button>`:""}`);
-};
-function openProphets(){
-  const names=["آدم","نوح","هود","صالح","إبراهيم","لوط","إسماعيل","إسحاق","يعقوب","يوسف","أيوب","شعيب","موسى","هارون","داود","سليمان","يونس","زكريا","يحيى","عيسى","محمد ﷺ"];
-  showPanel(`<h2>🌿 قصص الأنبياء</h2><p>قصص طويلة من «قصص الأنبياء» لابن كثير رحمه الله، تُضاف هنا كاملة فصلًا فصلًا.</p>`+
-   names.map((n,i)=>`<button class="item" onclick="showPanel('<h2>قصة ${n} عليه السلام</h2><p>نص القصة الكامل من كتاب قصص الأنبياء لابن كثير يُربط ببيانات الكتاب في المشروع.</p>')"><span class="n">${ar(i+1)}</span><span>قصة ${n}</span></button>`).join(""));
-}
-
-/* ---------- المسبحة ---------- */
-let tasbihCount=store.get("tasbih",0);
-function openTasbih(btn){
-  setNav(btn);
-  showPanel(`<h2>📿 المسبحة</h2><div class="tasbih" id="tasbihNum">${ar(tasbihCount)}</div>
-  <p style="text-align:center">سبحان الله وبحمده، سبحان الله العظيم</p>
-  <button class="bigbtn gold" onclick="tasbihCount++;store.set('tasbih',tasbihCount);document.getElementById('tasbihNum').textContent=ar(tasbihCount)">سبّح</button>
-  <button class="bigbtn" onclick="tasbihCount=0;store.set('tasbih',0);document.getElementById('tasbihNum').textContent=ar(0)">تصفير</button>`);
-}
-
-/* ---------- الساعة والتاريخ ومواقيت الصلاة ---------- */
-let coords=store.get("coords",{lat:30.0444,lon:31.2357,name:"القاهرة"});
-let times=store.get("times",{Fajr:"05:15",Sunrise:"06:48",Dhuhr:"11:55",Asr:"14:43",Maghrib:"17:01",Isha:"18:24"});
-const PRAYERS=[["Fajr","الفجر"],["Sunrise","الشروق"],["Dhuhr","الظهر"],["Asr","العصر"],["Maghrib","المغرب"],["Isha","العشاء"]];
-function fmt12(hhmm){
-  let[h,m]=hhmm.split(":").map(Number);const ap=h<12?"صباحا":"مساء";let hh=h%12;if(!hh)hh=12;
-  return `${ar(hh)}:${ar(String(m).padStart(2,"0"))} ${ap}`;
-}
-function renderTimes(){
-  const now=new Date();let next=null;
-  $("prayers").innerHTML=PRAYERS.map(([k,name])=>{
-    const[h,m]=times[k].split(":").map(Number);const t=new Date(now);t.setHours(h,m,0,0);
-    const isNext=!next&&t>now&&k!=="Sunrise";if(isNext)next={name,t};
-    return `<div class="prayer${isNext?" on":""}">${name} ${fmt12(times[k])}</div>`;
-  }).join("");
-  if(!next){const[h,m]=times.Fajr.split(":").map(Number);const t=new Date(now);t.setDate(t.getDate()+1);t.setHours(h,m,0,0);next={name:"الفجر",t};}
-  const diff=next.t-now,hh=Math.floor(diff/3600000),mm=Math.floor(diff%3600000/60000);
-  $("nextPrayer").innerHTML=`🕌 الصلاة الجاية: ${next.name} الساعة ${fmt12(times[PRAYERS.find(p=>p[1]===next.name)[0]])}<br>(بعد ${ar(hh)} ساعة و${ar(mm)} دقيقة)`;
-}
-function tick(){
-  const now=new Date();let h=now.getHours();const ap=h<12?"صباحا":"مساء";let hh=h%12;if(!hh)hh=12;
-  $("clock").textContent=`${ar(hh)}:${ar(String(now.getMinutes()).padStart(2,"0"))}:${ar(String(now.getSeconds()).padStart(2,"0"))} ${ap}`;
-  $("gDate").textContent="📅 "+new Intl.DateTimeFormat("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
-  try{$("hDate").textContent="🌙 "+new Intl.DateTimeFormat("ar-SA-u-ca-islamic",{day:"numeric",month:"long",year:"numeric"}).format(now);}catch(e){}
-  if(now.getSeconds()===0)renderTimes();
-}
-async function fetchTimes(){
-  try{
-    const r=await fetch(`https://api.aladhan.com/v1/timings?latitude=${coords.lat}&longitude=${coords.lon}&method=5`);
-    const j=await r.json(),t=j.data.timings;
-    times={Fajr:t.Fajr,Sunrise:t.Sunrise,Dhuhr:t.Dhuhr,Asr:t.Asr,Maghrib:t.Maghrib,Isha:t.Isha};
-    store.set("times",times);
-  }catch(e){/* تبقى آخر مواقيت محفوظة */}
-  renderTimes();
-}
-function locate(manual){
-  if(!navigator.geolocation){if(manual)alert("تحديد الموقع مش متاح على الجهاز ده");return;}
-  navigator.geolocation.getCurrentPosition(p=>{
-    coords={lat:p.coords.latitude,lon:p.coords.longitude,name:"موقعك"};
-    store.set("coords",coords);fetchTimes();
-    if(manual)alert("اتحدد موقعك ✅ ومواقيت الصلاة اتظبطت عليه");
-  },()=>{if(manual)alert("معرفناش نحدد الموقع، اتأكد إن إذن الموقع مفتوح");});
-}
-tick();setInterval(tick,1000);renderTimes();fetchTimes();
-
-/* ---------- القبلة ---------- */
-function openQibla(){
-  const kaaba={lat:21.4225,lon:39.8262};
-  const rad=d=>d*Math.PI/180;
-  const y=Math.sin(rad(kaaba.lon-coords.lon));
-  const x=Math.cos(rad(coords.lat))*Math.tan(rad(kaaba.lat))-Math.sin(rad(coords.lat))*Math.cos(rad(kaaba.lon-coords.lon));
-  let bearing=(Math.atan2(y,x)*180/Math.PI+360)%360;
-  showPanel(`<h2>🕋 القبلة</h2><p>اتجاه القبلة من ${coords.name}: ${ar(Math.round(bearing))} درجة من الشمال.</p>
-  <div class="needle"><b>🕋</b><i id="needle" style="transform:rotate(${bearing}deg)"></i></div>
-  <p class="muted">لف الموبايل لحد ما السهم يثبت على علامة الكعبة. لو البوصلة مش شغالة، حدد موقعك الأول من زرار تحديد الموقع.</p>`);
-  const handler=e=>{
-    const heading=e.webkitCompassHeading??(e.alpha!=null?360-e.alpha:null);
-    const n=$("needle");if(!n){window.removeEventListener("deviceorientation",handler);return;}
-    if(heading!=null)n.style.transform=`rotate(${bearing-heading}deg)`;
-  };
-  window.addEventListener("deviceorientation",handler);
-}
-
-/* ---------- الأذان والتنبيهات ---------- */
-let adhanAudio=null;
-function openAdhan(){
-  const muezzins=[["mishary","مشاري راشد العفاسي"],["qatami","ناصر القطامي"],["muaiqly","ماهر المعيقلي"],["abdulbasit","عبد الباسط عبد الصمد"],["minshawi","محمد صديق المنشاوي"],["nufais","أحمد النفيس"],["sobhi","إسلام صبحي"]];
-  const saved=store.get("muezzin","mishary");
-  showPanel(`<h2>🕌 الأذان</h2>
-  <label>صوت المؤذن <select id="muezzinSel">${muezzins.map(([v,n])=>`<option value="${v}"${v===saved?" selected":""}>${n}</option>`).join("")}</select></label>
-  <button class="bigbtn gold" onclick="playAdhan()">▶️ شغّل الأذان</button>
-  <button class="bigbtn" onclick="stopAdhan()">⏹ إيقاف الأذان</button>
-  <button class="bigbtn" onclick="enableNotify()">🔔 فعّل التنبيهات والذكر كل نصف ساعة</button>
-  <p class="muted">ملفات أصوات المشايخ تتحط في مجلد adhan بجانب ملف التطبيق على GitHub. التنبيه والتطبيق مقفول تمامًا يحتاج خدمة أندرويد أصلية في نسخة الـ APK.</p>`);
-}
-window.playAdhan=()=>{
-  const v=$("muezzinSel").value;store.set("muezzin",v);stopAdhan();
-  adhanAudio=new Audio("adhan/"+v+".mp3");
-  adhanAudio.play().catch(()=>alert("ملف صوت المؤذن ده مش موجود لسه في مجلد adhan"));
-};
-window.stopAdhan=()=>{if(adhanAudio){adhanAudio.pause();adhanAudio.currentTime=0;adhanAudio=null;}};
-let dhikrTimer=null;
-window.enableNotify=async()=>{
-  if("Notification" in window)await Notification.requestPermission();
-  const adhkar=["اللهم صل وسلم على نبينا محمد ﷺ","سبحان الله وبحمده","الله أكبر","لا حول ولا قوة إلا بالله"];
-  let i=0;clearInterval(dhikrTimer);
-  dhikrTimer=setInterval(()=>{
-    const msg=adhkar[i++%adhkar.length];
-    if("Notification" in window&&Notification.permission==="granted")new Notification("ميراث الجنة",{body:msg});
-  },30*60*1000);
-  alert("اتفعّلت ✅ ذكر كل نصف ساعة طول ما التطبيق مفتوح");
-};
-</script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
