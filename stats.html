@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>إحصائيات ميراث الجنة — لوحة صاحب التطبيق</title>
+  <meta name="theme-color" content="#053324">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap">
+  <style>
+    :root {
+      --emerald: #053324;
+      --emerald-2: #0a563d;
+      --emerald-3: #0f6f4e;
+      --gold: #c9a13b;
+      --gold-soft: #e9c96c;
+      --bg: #081510;
+      --surface: #0f241c;
+      --surface-2: #163228;
+      --ink: #f3eedd;
+      --muted: #a6b9b0;
+      --line: rgba(233, 201, 108, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Tajawal", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 18px 14px 40px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(155deg, var(--emerald-2), var(--emerald));
+      border: 1.5px solid var(--gold);
+      border-radius: 22px;
+      padding: 20px 18px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+    }
+    .hero img { width: 48px; height: 48px; border-radius: 14px; margin-bottom: 8px; }
+    .hero h1 { margin: 0; font-size: 23px; color: var(--gold-soft); }
+    .hero p { margin: 6px 0 0; font-size: 14px; color: #d6e6df; }
+    .actions { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--gold);
+      background: var(--gold-soft);
+      color: #0e241b;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn.ghost { background: rgba(255,255,255,.1); color: #fff; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 12px;
+      text-align: center;
+    }
+    .card.highlight {
+      border-color: var(--gold);
+      background: linear-gradient(155deg, rgba(15,111,78,.35), var(--surface));
+    }
+    .num {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--gold-soft);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .lbl { font-size: 13.5px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 17px; color: var(--gold-soft); }
+    .bar-row { margin-bottom: 10px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .bar-track { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--emerald-3), var(--gold)); border-radius: 999px; transition: width .35s ease; }
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      min-height: 120px;
+      padding-top: 10px;
+    }
+    .day-col { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .day-bar { width: 100%; min-height: 6px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, var(--gold-soft), var(--emerald-3)); transition: height .35s ease; }
+    .day-val { font-size: 12px; font-weight: 800; color: var(--gold-soft); }
+    .day-lbl { font-size: 11px; color: var(--muted); }
+    .note { text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.7; margin-top: 10px; }
+    .status { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <img src="icon-192.png" alt="ميراث الجنة">
+      <h1>لوحة إحصائيات ميراث الجنة</h1>
+      <p>إحصائيات مباشرة بدون أي حساب أو تسجيل دخول</p>
+      <div class="actions">
+        <button class="btn" id="btnRefresh" type="button">🔄 تحديث الأرقام الآن</button>
+        <a class="btn ghost" href="./">🏠 العودة للتطبيق</a>
+      </div>
+    </header>
+
+    <div class="status" id="status">جاري جلب الأرقام المباشرة…</div>
+
+    <section class="grid">
+      <div class="card highlight">
+        <div class="num" id="vUnique">—</div>
+        <div class="lbl">👥 إجمالي المستخدمين</div>
+      </div>
+      <div class="card highlight">
+        <div class="num" id="vToday">—</div>
+        <div class="lbl">🟢 نشطون اليوم</div>
+      </div>
+      <div class="card">
+        <div class="num" id="vInstalls">—</div>
+        <div class="lbl">📲 إجمالي التثبيتات</div>
+      </div>
+      <div class="card">
+        <div class="num" id="vVisits">—</div>
+        <div class="lbl">📊 إجمالي مرات الفتح</div>
+      </div>
+      <div class="card">
+        <div class="num" id="vAndroid">—</div>
+        <div class="lbl">🤖 تثبيتات أندرويد/كمبيوتر</div>
+      </div>
+      <div class="card">
+        <div class="num" id="vIos">—</div>
+        <div class="lbl">🍎 تثبيتات آيفون/آيباد</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>📅 النشاط في آخر 7 أيام (مستخدمون فريدون يوميًا)</h2>
+      <div class="days" id="daysChart"></div>
+    </section>
+
+    <section class="panel">
+      <h2>⭐ أكثر الأقسام استخدامًا</h2>
+      <div id="sectionsChart"></div>
+    </section>
+
+    <div class="note">
+      احتفظ بهذا الرابط في المفضلة لديك فقط لمتابعة عدد المستخدمين والتثبيتات.<br>
+      لا يتم جمع أي بيانات شخصية للمستخدمين — أرقام إجمالية مجهولة الهوية فقط.
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      const CFG = window.MIRATH_CONFIG || {};
+      const API = CFG.STATS_API || "https://abacus.jasoncameron.dev";
+      const NS = CFG.STATS_NAMESPACE || "mirath-aljannah-shrkawy655";
+      const ar = (n) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+      const pad2 = (n) => String(n).padStart(2, "0");
+      const dayKey = (d) => `${d.getFullYear()}_${pad2(d.getMonth() + 1)}_${pad2(d.getDate())}`;
+
+      const SECTIONS = [
+        ["sec_mushaf", "📖 المصحف الشريف"],
+        ["sec_azkar", "🤲 الأذكار والأدعية"],
+        ["sec_riyad", "📚 رياض الصالحين"],
+        ["sec_nawawi", "📘 الأربعون النووية"],
+        ["sec_qibla", "🕋 القبلة"],
+        ["sec_adhan", "🕌 الأذان والتنبيهات"],
+        ["sec_tasbih", "📿 المسبحة"],
+        ["sec_friday", "🗓️ يوم الجمعة"],
+        ["sec_khatma", "🌙 الختمة"]
+      ];
+
+      async function getCount(key) {
+        try {
+          const r = await fetch(`${API}/get/${encodeURIComponent(NS)}/${encodeURIComponent(key)}?t=${Date.now()}`, { cache: "no-store" });
+          if (r.status === 404) return 0;
+          if (!r.ok) return 0;
+          const j = await r.json();
+          return Number(j.value) || 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      async function load() {
+        const st = document.getElementById("status");
+        st.textContent = "جاري جلب الأرقام المباشرة…";
+
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(Date.now() - i * 86400000);
+          days.push({
+            key: "active_" + dayKey(d),
+            label: `${ar(d.getDate())}/${ar(d.getMonth() + 1)}`
+          });
+        }
+
+        const [unique, today, installs, visits, android, ios, ...rest] = await Promise.all([
+          getCount("unique_users"),
+          getCount(days[days.length - 1].key),
+          getCount("pwa_installs"),
+          getCount("total_visits"),
+          getCount("install_android"),
+          getCount("install_ios"),
+          ...days.map((d) => getCount(d.key)),
+          ...SECTIONS.map((s) => getCount(s[0]))
+        ]);
+
+        const dayVals = rest.slice(0, days.length);
+        const secVals = rest.slice(days.length);
+
+        document.getElementById("vUnique").textContent = ar(unique);
+        document.getElementById("vToday").textContent = ar(today);
+        document.getElementById("vInstalls").textContent = ar(installs);
+        document.getElementById("vVisits").textContent = ar(visits);
+        document.getElementById("vAndroid").textContent = ar(android);
+        document.getElementById("vIos").textContent = ar(ios);
+
+        const maxDay = Math.max(1, ...dayVals);
+        const daysEl = document.getElementById("daysChart");
+        daysEl.innerHTML = "";
+        days.forEach((d, idx) => {
+          const val = dayVals[idx];
+          const col = document.createElement("div");
+          col.className = "day-col";
+          const v = document.createElement("div");
+          v.className = "day-val";
+          v.textContent = ar(val);
+          const bar = document.createElement("div");
+          bar.className = "day-bar";
+          bar.style.height = Math.max(6, Math.round((val / maxDay) * 86)) + "px";
+          const lbl = document.createElement("div");
+          lbl.className = "day-lbl";
+          lbl.textContent = d.label;
+          col.append(v, bar, lbl);
+          daysEl.appendChild(col);
+        });
+
+        const secData = SECTIONS.map((s, i) => ({ name: s[1], val: secVals[i] })).sort((a, b) => b.val - a.val);
+        const maxSec = Math.max(1, ...secData.map((x) => x.val));
+        const secEl = document.getElementById("sectionsChart");
+        secEl.innerHTML = "";
+        secData.forEach((s) => {
+          const row = document.createElement("div");
+          row.className = "bar-row";
+          const top = document.createElement("div");
+          top.className = "bar-top";
+          top.innerHTML = `<span>${s.name}</span><span>${ar(s.val)}</span>`;
+          const track = document.createElement("div");
+          track.className = "bar-track";
+          const fill = document.createElement("div");
+          fill.className = "bar-fill";
+          fill.style.width = Math.round((s.val / maxSec) * 100) + "%";
+          track.appendChild(fill);
+          row.append(top, track);
+          secEl.appendChild(row);
+        });
+
+        const now = new Date();
+        st.textContent = `آخر تحديث: ${now.toLocaleTimeString("ar-EG")} • الإصدار ${CFG.APP_VERSION || "8.0.0"}`;
+      }
+
+      document.getElementById("btnRefresh").onclick = load;
+      load();
+    })();
+  </script>
+</body>
+</html>

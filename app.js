@@ -160,10 +160,64 @@
   /* -------------------- إحصائيات المالك (GA4 اختياري عبر config.js) -------------------- */
   const analytics = {
     enabled: false,
+    gaReady: false,
+    sessionHits: {},
+    isLocal() {
+      const h = location.hostname;
+      return h === "localhost" || h === "127.0.0.1" || h === "";
+    },
+    hitCounter(key) {
+      if (!CFG.STATS_ENABLED || !CFG.STATS_API || !CFG.STATS_NAMESPACE || this.isLocal()) return;
+      try {
+        fetch(`${CFG.STATS_API}/hit/${encodeURIComponent(CFG.STATS_NAMESPACE)}/${encodeURIComponent(key)}`, {
+          method: "GET",
+          mode: "cors",
+          keepalive: true
+        }).catch(() => {});
+      } catch {
+        /* ignore */
+      }
+    },
+    trackInstall(source) {
+      if (store.get("mirath_counted_install", false)) return;
+      store.set("mirath_counted_install", true);
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      this.hitCounter("pwa_installs");
+      this.hitCounter(isIOS ? "install_ios" : "install_android");
+      if (this.gaReady && typeof window.gtag === "function") {
+        window.gtag("event", source, { platform: isIOS ? "ios" : "android_or_desktop", version: CFG.APP_VERSION });
+      }
+    },
     init() {
+      this.enabled = !!CFG.STATS_ENABLED;
+
+      // 1) إحصائيات فورية بدون حساب (abacus.jasoncameron.dev)
+      if (this.enabled && !this.isLocal()) {
+        this.hitCounter("total_visits");
+        if (!store.get("mirath_counted_unique", false)) {
+          store.set("mirath_counted_unique", true);
+          this.hitCounter("unique_users");
+        }
+        const now = new Date();
+        const dayKey = `${now.getFullYear()}_${pad2(now.getMonth() + 1)}_${pad2(now.getDate())}`;
+        if (store.get("mirath_counted_active_day", "") !== dayKey) {
+          store.set("mirath_counted_active_day", dayKey);
+          this.hitCounter("active_" + dayKey);
+        }
+      }
+
+      // 2) تتبع التثبيت (Android / iPhone عند الفتح من الشاشة الرئيسية)
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      if (isStandalone) {
+        this.trackInstall("pwa_installed_user");
+      }
+
+      // 3) (اختياري) Google Analytics 4 لو المالك أضاف GA4_MEASUREMENT_ID لاحقًا
       const id = (CFG.GA4_MEASUREMENT_ID || "").trim();
       if (!id || !/^G-[A-Z0-9]+$/i.test(id)) return;
-      this.enabled = true;
+      this.gaReady = true;
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () {
         window.dataLayer.push(arguments);
@@ -174,25 +228,35 @@
       s.async = true;
       s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
       document.head.appendChild(s);
-
-      // تتبع التثبيت على iOS / Android عند أول فتح بوضع standalone
-      const isStandalone =
-        window.matchMedia("(display-mode: standalone)").matches ||
-        window.navigator.standalone === true;
-      if (isStandalone && !store.get("mirath_counted_standalone", false)) {
-        store.set("mirath_counted_standalone", true);
-        this.event("pwa_installed_user", {
-          platform: /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "ios" : "android_or_desktop",
-          version: CFG.APP_VERSION
-        });
-      }
     },
     event(name, params = {}) {
-      if (!this.enabled || typeof window.gtag !== "function") return;
-      try {
-        window.gtag("event", name, params);
-      } catch {
-        /* ignore */
+      if (name === "pwa_install") {
+        this.trackInstall("pwa_install");
+        return;
+      }
+      if (name === "section_open" && params.section) {
+        const raw = String(params.section);
+        let bucket = null;
+        if (raw === "mushaf" || raw === "surah_list" || raw.startsWith("surah_") || raw === "quran_search") bucket = "sec_mushaf";
+        else if (raw.startsWith("azkar_") || raw === "all_azkar" || raw === "custom_azkar") bucket = "sec_azkar";
+        else if (raw === "riyad") bucket = "sec_riyad";
+        else if (raw === "nawawi") bucket = "sec_nawawi";
+        else if (raw === "qibla") bucket = "sec_qibla";
+        else if (raw === "adhan") bucket = "sec_adhan";
+        else if (raw === "tasbih") bucket = "sec_tasbih";
+        else if (raw === "friday") bucket = "sec_friday";
+        else if (raw === "khatma") bucket = "sec_khatma";
+        if (bucket && !this.sessionHits[bucket]) {
+          this.sessionHits[bucket] = true;
+          this.hitCounter(bucket);
+        }
+      }
+      if (this.gaReady && typeof window.gtag === "function") {
+        try {
+          window.gtag("event", name, params);
+        } catch {
+          /* ignore */
+        }
       }
     }
   };
