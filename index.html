@@ -99,6 +99,57 @@
     <button data-tab="favs" type="button"><span>⭐</span>المفضلة</button>
   </nav>
 
+  <!-- مصحف المسجد الأقصى - شاشة كاملة وصفحة واحدة -->
+  <div id="aqsaReader" class="aqsa-reader" hidden role="dialog" aria-modal="true" aria-label="مصحف المسجد الأقصى">
+    <div class="aqsa-stage" id="aqsaStage">
+      <div class="aqsa-page-wrap" id="aqsaPageWrap">
+        <div class="aqsa-frame" id="aqsaFrame">
+          <div class="aqsa-top">
+            <span id="aqsaJuz">الجزء ١</span>
+            <span class="aqsa-brand">🕌 مصحف المسجد الأقصى</span>
+            <span id="aqsaSurah">الفاتحة</span>
+          </div>
+          <div class="aqsa-content" id="aqsaContent"></div>
+          <div class="aqsa-bottom">
+            <span id="aqsaPageNum">١</span>
+            <div class="aqsa-mini-prog"><i id="aqsaMiniBar"></i></div>
+            <span>٦٠٤</span>
+          </div>
+        </div>
+      </div>
+      <div class="aqsa-tap-zone aqsa-tap-prev" id="aqsaTapPrev" aria-label="الصفحة السابقة"></div>
+      <div class="aqsa-tap-zone aqsa-tap-next" id="aqsaTapNext" aria-label="الصفحة التالية"></div>
+    </div>
+
+    <div class="aqsa-hint" id="aqsaHint">اضغط وسط الصفحة للأدوات • اضغط رقم الآية للتفسير والاستماع • اسحب لتقليب الصفحات</div>
+
+    <div class="aqsa-hud aqsa-hud-top" id="aqsaHudTop">
+      <button class="aqsa-hud-btn" id="aqsaClose" type="button">→ خروج</button>
+      <button class="aqsa-hud-btn" id="aqsaIndexBtn" type="button">📑 الفهرس</button>
+      <button class="aqsa-hud-btn" id="aqsaBmBtn" type="button">📌 وقفت هنا</button>
+      <button class="aqsa-hud-btn" id="aqsaNightBtn" type="button" aria-label="الوضع الليلي">🌙</button>
+    </div>
+
+    <div class="aqsa-hud aqsa-hud-bottom" id="aqsaHudBottom">
+      <div class="aqsa-slider-row">
+        <span id="aqsaSliderLabel">ص ١ / ٦٠٤</span>
+        <input type="range" id="aqsaSlider" min="1" max="604" value="1" dir="rtl">
+      </div>
+      <div class="aqsa-tools-row">
+        <button class="aqsa-hud-btn" id="aqsaPrevBtn" type="button">➡ السابقة</button>
+        <button class="aqsa-hud-btn" id="aqsaFontMinus" type="button">أ-</button>
+        <button class="aqsa-hud-btn" id="aqsaFontPlus" type="button">أ+</button>
+        <button class="aqsa-hud-btn" id="aqsaHideBtn" type="button">🙈 تحفيظ</button>
+        <button class="aqsa-hud-btn" id="aqsaPlayBtn" type="button">▶️ تلاوة</button>
+        <button class="aqsa-hud-btn" id="aqsaNextBtn" type="button">التالية ⬅</button>
+      </div>
+    </div>
+
+    <div class="aqsa-sheet-bg" id="aqsaSheetBg" hidden>
+      <div class="aqsa-sheet" id="aqsaSheet"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <audio id="ayahAudio" preload="none"></audio>
   <audio id="adhanAudio" preload="none"></audio>

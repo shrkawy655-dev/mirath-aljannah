@@ -1,5 +1,5 @@
 /* ميراث الجنة - Service Worker مع تحديث تلقائي آمن */
-const CACHE = "mirath-aljannah-v8.0.0";
+const CACHE = "mirath-aljannah-v8.1.0";
 const CORE = [
   "./",
   "./index.html",
@@ -12,7 +12,8 @@ const CORE = [
   "./data/azkar.json",
   "./data/extras.json",
   "./data/nawawi.json",
-  "./data/surahs.json"
+  "./data/surahs.json",
+  "./data/quran-pages.json"
 ];
 
 self.addEventListener("install", (event) => {

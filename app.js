@@ -898,7 +898,8 @@
         title: "📖 القرآن والمصحف",
         sub: "مصحف عثماني بالصفحات والتفسير والتلاوة والختمة",
         items: [
-          { t: "المصحف الشريف (صفحات بالسحب)", sub: "٦٠٤ صفحة بالرسم العثماني + تفسير + تلاوة", fn: () => openMushafPage(store.get("mirath_last_page", 1)) },
+          { t: "🕌 مصحف المسجد الأقصى (شاشة كاملة)", sub: "٦٠٤ صفحة كاملة أوفلاين • تقليب طبيعي بالسحب", fn: () => openAqsaMushaf(store.get("mirath_aqsa_page", 1)) },
+          { t: "المصحف الشريف (صفحات وتفسير)", sub: "٦٠٤ صفحة بالرسم العثماني + تفسير + تلاوة", fn: () => openMushafPage(store.get("mirath_last_page", 1)) },
           { t: "فهرس السور وتحديد الآيات", sub: "١١٤ سورة — من آية إلى آية + صوت", fn: () => openSurahList() },
           { t: "سورة الكهف", sub: "قراءة وتلاوة مباشرة ليوم الجمعة", fn: () => openSurahRange(18, 1, 110) },
           { t: "وقفت هنا", sub: "الرجوع لموضع القراءة المحفوظ", fn: () => openBookmarkView() },
@@ -979,6 +980,14 @@
     const slot = $("resumeSlot");
     if (!slot) return;
     slot.innerHTML = "";
+
+    const lastAqsa = store.get("mirath_aqsa_page", 1);
+    const aqsaCard = el("button", "aqsa-home-card");
+    aqsaCard.type = "button";
+    aqsaCard.innerHTML = `<div class="ahc-left"><span class="ahc-ic">🕌</span><div><b>مصحف المسجد الأقصى</b><span>صفحة كاملة سلسة • آخر صفحة: ${ar(lastAqsa)} من ٦٠٤</span></div></div><span class="ahc-badge">أوفلاين</span>`;
+    aqsaCard.onclick = () => openAqsaMushaf(lastAqsa);
+    slot.appendChild(aqsaCard);
+
     const bm = store.get("mirath_bookmark", null);
     if (!bm) return;
     const chip = el("button", "resume-chip");
@@ -989,7 +998,7 @@
       : `سورة ${s ? s.short : bm.surah} • آية ${ar(bm.from || 1)}`;
     chip.innerHTML = `<div><b>📌 أكمل من حيث وقفت</b><span>${esc(label)}</span></div><span>←</span>`;
     chip.onclick = () => {
-      if (bm.type === "page") openMushafPage(bm.page);
+      if (bm.type === "page") openAqsaMushaf(bm.page);
       else openSurahRange(bm.surah, bm.from || 1, bm.to || (s ? s.ayahs : 10));
     };
     slot.appendChild(chip);
@@ -1193,7 +1202,43 @@
     return s ? s.ayahs : 7;
   }
 
+  let quranPagesCache = null;
+  let quranPagesPromise = null;
+  async function loadQuranPagesDB() {
+    if (quranPagesCache) return quranPagesCache;
+    if (quranPagesPromise) return quranPagesPromise;
+    quranPagesPromise = (async () => {
+      try {
+        const r = await fetch("data/quran-pages.json");
+        if (r.ok) {
+          quranPagesCache = await r.json();
+          return quranPagesCache;
+        }
+      } catch {
+        /* try fallback */
+      }
+      quranPagesPromise = null;
+      return null;
+    })();
+    return quranPagesPromise;
+  }
+
   async function fetchMushafPage(p) {
+    const db = await loadQuranPagesDB();
+    if (db && db[String(p)]) {
+      const entry = db[String(p)];
+      return {
+        ayahs: entry.a.map(([sn, an, txt]) => {
+          const meta = state.surahs.find((x) => x.n === sn) || { number: sn, name: `سورة ${ar(sn)}` };
+          return {
+            surah: { number: sn, name: meta.name || `سورة ${meta.short || sn}` },
+            numberInSurah: an,
+            juz: entry.j,
+            text: txt
+          };
+        })
+      };
+    }
     const key = `mushaf_p_${p}`;
     const cached = await idbGet(key);
     if (cached) return cached;
@@ -1205,6 +1250,384 @@
       return j.data;
     }
     throw new Error("bad data");
+  }
+
+  /* -------------------- مصحف المسجد الأقصى (شاشة كاملة + صفحة واحدة أوفلاين) -------------------- */
+  let aqsaState = {
+    page: store.get("mirath_aqsa_page", 1),
+    fontOffset: store.get("mirath_aqsa_font_off", 0),
+    hideMode: false,
+    hudOpen: false,
+    playing: false,
+    inited: false,
+    queue: [],
+    night: store.get("mirath_aqsa_night", null)
+  };
+
+  function closeAqsaMushaf() {
+    const reader = $("aqsaReader");
+    if (!reader || reader.hidden) return;
+    stopAyahAudio();
+    aqsaState.playing = false;
+    const playBtn = $("aqsaPlayBtn");
+    if (playBtn) playBtn.textContent = "▶️ تلاوة";
+    $("aqsaSheetBg").hidden = true;
+    reader.hidden = true;
+    reader.classList.remove("hud-on");
+    document.body.classList.remove("aqsa-open");
+    renderResumeChip();
+  }
+
+  function openAqsaSheet(title, buildFn) {
+    const bg = $("aqsaSheetBg");
+    const sheet = $("aqsaSheet");
+    sheet.innerHTML = "";
+    const head = el("div", "btn-row");
+    head.style.justifyContent = "space-between";
+    head.style.alignItems = "center";
+    head.appendChild(el("h3", "", title));
+    const x = el("button", "btn ghost sm", "إغلاق ✕");
+    x.onclick = () => { bg.hidden = true; };
+    head.appendChild(x);
+    sheet.appendChild(head);
+    buildFn(sheet);
+    bg.hidden = false;
+  }
+
+  function openAqsaAyahSheet(surahNum, ayahNum, ayahText) {
+    const sName = getSurahShort(surahNum);
+    openAqsaSheet(`سورة ${sName} • آية ${ar(ayahNum)}`, (sheet) => {
+      const txtEl = el("div", "mushaf-text", ayahText);
+      txtEl.style.fontSize = "22px";
+      sheet.appendChild(txtEl);
+
+      const row = el("div", "btn-row");
+      const pBtn = el("button", "btn gold", "▶️ استماع للآية");
+      pBtn.onclick = () => playAyahList([{ surah: surahNum, num: ayahNum }]);
+      const bmBtn = el("button", "btn", "📌 وقفت هنا");
+      bmBtn.onclick = () => {
+        store.set("mirath_bookmark", { type: "surah", surah: surahNum, from: ayahNum, to: getSurahAyahCount(surahNum) });
+        toast(`تم الحفظ: سورة ${sName} آية ${ar(ayahNum)} 📌`);
+      };
+      row.append(pBtn, bmBtn);
+      sheet.appendChild(row);
+
+      const box = el("div", "dhikr-card");
+      box.appendChild(el("div", "dhikr-title", "التفسير الميسر"));
+      const body = el("div", "muted", "جاري تحميل التفسير…");
+      box.appendChild(body);
+      sheet.appendChild(box);
+
+      const tKey = `tafsir_${surahNum}_${ayahNum}`;
+      idbGet(tKey).then((cached) => {
+        if (cached) {
+          body.className = "";
+          body.style.lineHeight = "1.9";
+          body.textContent = cached;
+          return;
+        }
+        fetch(`https://api.alquran.cloud/v1/ayah/${surahNum}:${ayahNum}/ar.muyassar`)
+          .then((r) => r.json())
+          .then((j) => {
+            const tx = j?.data?.text;
+            if (tx) {
+              idbSet(tKey, tx);
+              body.className = "";
+              body.style.lineHeight = "1.9";
+              body.textContent = tx;
+            } else body.textContent = "لم يتوفر تفسير لهذه الآية.";
+          })
+          .catch(() => {
+            body.textContent = "التفسير يحتاج إنترنت لأول مرة، وبعدها يُحفظ أوفلاين.";
+          });
+      });
+    });
+  }
+
+  function openAqsaIndex() {
+    openAqsaSheet("📑 فهرس السور (١١٤ سورة)", (sheet) => {
+      const f = el("div", "field");
+      const inp = el("input");
+      inp.type = "search";
+      inp.placeholder = "ابحث باسم السورة أو رقم الصفحة…";
+      f.appendChild(inp);
+      sheet.appendChild(f);
+
+      const list = el("div");
+      sheet.appendChild(list);
+
+      const render = (q) => {
+        const nq = norm(q);
+        list.innerHTML = "";
+        if (/^\d+$/.test(q.trim())) {
+          const pn = Math.min(604, Math.max(1, parseInt(q.trim(), 10)));
+          const pb = el("button", "btn gold", `الانتقال مباشرة إلى صفحة ${ar(pn)}`);
+          pb.onclick = () => { $("aqsaSheetBg").hidden = true; renderAqsaPage(pn); };
+          list.appendChild(pb);
+        }
+        state.surahs
+          .filter((s) => !nq || norm(s.name).includes(nq) || norm(s.short).includes(nq) || String(s.n) === nq)
+          .forEach((s) => {
+            const b = el("button", "item-btn");
+            b.type = "button";
+            b.innerHTML = `<span class="n">${ar(s.n)}</span><span class="item-body">سورة ${esc(s.short)}<span class="item-sub">ص ${ar(s.page)} • ${ar(s.ayahs)} آية • ${esc(s.type)}</span></span>`;
+            b.onclick = () => {
+              $("aqsaSheetBg").hidden = true;
+              renderAqsaPage(s.page);
+            };
+            list.appendChild(b);
+          });
+      };
+      inp.addEventListener("input", () => render(inp.value));
+      render("");
+    });
+  }
+
+  function fitAqsaFont() {
+    const content = $("aqsaContent");
+    const block = content.querySelector(".aqsa-text-block");
+    if (!content || !block) return;
+    content.classList.remove("overflowing");
+    const availH = content.clientHeight - 16;
+    if (availH <= 100) return;
+
+    // Auto-pick best balanced font size for this page so it fills one screen naturally
+    let size = 26 + aqsaState.fontOffset;
+    size = Math.max(15, Math.min(34, size));
+    content.style.fontSize = size + "px";
+
+    let guard = 0;
+    while (block.scrollHeight > availH && size > 15 && guard < 18) {
+      size -= 1;
+      content.style.fontSize = size + "px";
+      guard++;
+    }
+    if (block.scrollHeight > availH) {
+      content.classList.add("overflowing");
+    }
+    content.scrollTop = 0;
+  }
+
+  async function renderAqsaPage(pageNum, animDir = null) {
+    const p = Math.min(604, Math.max(1, Number(pageNum) || 1));
+    aqsaState.page = p;
+    store.set("mirath_aqsa_page", p);
+    store.set("mirath_last_page", p);
+
+    $("aqsaPageNum").textContent = ar(p);
+    $("aqsaSlider").value = String(p);
+    $("aqsaSliderLabel").textContent = `ص ${ar(p)} / ٦٠٤`;
+    $("aqsaMiniBar").style.width = ((p / 604) * 100).toFixed(2) + "%";
+
+    const wrap = $("aqsaPageWrap");
+    if (animDir) {
+      wrap.classList.remove("flip-next", "flip-prev");
+      void wrap.offsetWidth;
+      wrap.classList.add(animDir === "next" ? "flip-next" : "flip-prev");
+    }
+
+    const content = $("aqsaContent");
+    content.innerHTML = `<div class="muted" style="text-align:center">جاري فتح صفحة ${ar(p)}…</div>`;
+
+    try {
+      const data = await fetchMushafPage(p);
+      const ayahs = data.ayahs || [];
+      const firstSurahNum = ayahs[0] ? ayahs[0].surah.number : 1;
+      const juz = ayahs[0] ? ayahs[0].juz : 1;
+      $("aqsaJuz").textContent = `الجزء ${ar(juz)}`;
+      $("aqsaSurah").textContent = getSurahShort(firstSurahNum);
+
+      const block = el("div", "aqsa-text-block");
+      let lastSurah = 0;
+      const queue = [];
+
+      ayahs.forEach((a) => {
+        if (a.surah.number !== lastSurah) {
+          lastSurah = a.surah.number;
+          if (a.numberInSurah === 1) {
+            block.appendChild(el("div", "aqsa-surah-head", a.surah.name));
+            if (a.surah.number !== 1 && a.surah.number !== 9) {
+              block.appendChild(el("div", "aqsa-basmala", "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"));
+            }
+          }
+        }
+        const sp = el("span", "aqsa-ayah" + (aqsaState.hideMode ? " blur" : ""), a.text + " ");
+        sp.dataset.ayah = `${a.surah.number}:${a.numberInSurah}`;
+        if (aqsaState.hideMode) {
+          sp.onclick = (e) => {
+            e.stopPropagation();
+            sp.classList.toggle("blur");
+          };
+        }
+        const marker = el("span", "aqsa-marker", `﴿${ar(a.numberInSurah)}﴾ `);
+        marker.onclick = (e) => {
+          e.stopPropagation();
+          openAqsaAyahSheet(a.surah.number, a.numberInSurah, a.text);
+        };
+        sp.appendChild(marker);
+        block.appendChild(sp);
+        queue.push({ surah: a.surah.number, num: a.numberInSurah });
+      });
+
+      aqsaState.queue = queue;
+      content.innerHTML = "";
+      content.appendChild(block);
+      requestAnimationFrame(fitAqsaFont);
+    } catch {
+      content.innerHTML = `<div class="muted" style="text-align:center;padding:24px">تعذّر تحميل صفحة ${ar(p)} — تأكد من الاتصال بالإنترنت.</div>`;
+    }
+  }
+
+  function initAqsaEvents() {
+    if (aqsaState.inited) return;
+    aqsaState.inited = true;
+
+    const reader = $("aqsaReader");
+    const stage = $("aqsaStage");
+    const wrap = $("aqsaPageWrap");
+    const toggleHud = () => {
+      aqsaState.hudOpen = !aqsaState.hudOpen;
+      reader.classList.toggle("hud-on", aqsaState.hudOpen);
+    };
+
+    $("aqsaClose").onclick = closeAqsaMushaf;
+    $("aqsaIndexBtn").onclick = openAqsaIndex;
+    $("aqsaBmBtn").onclick = () => {
+      store.set("mirath_bookmark", { type: "page", page: aqsaState.page });
+      toast(`تم الحفظ: صفحة ${ar(aqsaState.page)} 📌`);
+    };
+    $("aqsaNightBtn").onclick = () => {
+      const next = !reader.classList.contains("night");
+      reader.classList.toggle("night", next);
+      aqsaState.night = next;
+      store.set("mirath_aqsa_night", next);
+      $("aqsaNightBtn").textContent = next ? "☀️" : "🌙";
+    };
+
+    $("aqsaPrevBtn").onclick = () => { if (aqsaState.page > 1) renderAqsaPage(aqsaState.page - 1, "prev"); };
+    $("aqsaNextBtn").onclick = () => { if (aqsaState.page < 604) renderAqsaPage(aqsaState.page + 1, "next"); };
+    $("aqsaTapNext").onclick = (e) => {
+      e.stopPropagation();
+      if (aqsaState.page < 604) renderAqsaPage(aqsaState.page + 1, "next");
+    };
+    $("aqsaTapPrev").onclick = (e) => {
+      e.stopPropagation();
+      if (aqsaState.page > 1) renderAqsaPage(aqsaState.page - 1, "prev");
+    };
+
+    $("aqsaSlider").addEventListener("input", (e) => {
+      $("aqsaSliderLabel").textContent = `ص ${ar(e.target.value)} / ٦٠٤`;
+    });
+    $("aqsaSlider").addEventListener("change", (e) => {
+      renderAqsaPage(parseInt(e.target.value, 10) || 1);
+    });
+
+    $("aqsaFontMinus").onclick = () => {
+      aqsaState.fontOffset = Math.max(-8, aqsaState.fontOffset - 2);
+      store.set("mirath_aqsa_font_off", aqsaState.fontOffset);
+      fitAqsaFont();
+    };
+    $("aqsaFontPlus").onclick = () => {
+      aqsaState.fontOffset = Math.min(8, aqsaState.fontOffset + 2);
+      store.set("mirath_aqsa_font_off", aqsaState.fontOffset);
+      fitAqsaFont();
+    };
+    $("aqsaHideBtn").onclick = () => {
+      aqsaState.hideMode = !aqsaState.hideMode;
+      $("aqsaHideBtn").classList.toggle("active", aqsaState.hideMode);
+      $("aqsaHideBtn").textContent = aqsaState.hideMode ? "👁️ إظهار" : "🙈 تحفيظ";
+      renderAqsaPage(aqsaState.page);
+    };
+    $("aqsaPlayBtn").onclick = () => {
+      if (aqsaState.playing) {
+        stopAyahAudio();
+        aqsaState.playing = false;
+        $("aqsaPlayBtn").textContent = "▶️ تلاوة";
+      } else {
+        aqsaState.playing = true;
+        $("aqsaPlayBtn").textContent = "⏹ إيقاف";
+        playAyahList(aqsaState.queue);
+      }
+    };
+
+    $("aqsaSheetBg").onclick = (e) => {
+      if (e.target === $("aqsaSheetBg")) $("aqsaSheetBg").hidden = true;
+    };
+
+    // Smooth center tap + natural RTL swipe dragging
+    let sx = 0, sy = 0, dx = 0, dragging = false;
+    stage.addEventListener("touchstart", (e) => {
+      if (e.target.closest(".aqsa-marker")) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      dx = 0;
+      dragging = true;
+      wrap.classList.add("dragging");
+    }, { passive: true });
+
+    stage.addEventListener("touchmove", (e) => {
+      if (!dragging) return;
+      const cx = e.touches[0].clientX - sx;
+      const cy = e.touches[0].clientY - sy;
+      if (Math.abs(cx) > Math.abs(cy) * 1.2 && Math.abs(cx) > 10) {
+        dx = cx;
+        wrap.style.transform = `translateX(${Math.max(-90, Math.min(90, dx * 0.45))}px)`;
+      }
+    }, { passive: true });
+
+    stage.addEventListener("touchend", () => {
+      if (!dragging) return;
+      dragging = false;
+      wrap.classList.remove("dragging");
+      wrap.style.transform = "";
+      if (Math.abs(dx) > 55) {
+        // Natural Arabic RTL Mushaf: drag right -> next page, drag left -> prev page
+        if (dx > 0 && aqsaState.page < 604) renderAqsaPage(aqsaState.page + 1, "next");
+        else if (dx < 0 && aqsaState.page > 1) renderAqsaPage(aqsaState.page - 1, "prev");
+      }
+      dx = 0;
+    }, { passive: true });
+
+    $("aqsaFrame").addEventListener("click", (e) => {
+      if (e.target.closest(".aqsa-marker") || e.target.closest(".aqsa-ayah.blur")) return;
+      toggleHud();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (reader.hidden) return;
+      if (e.key === "ArrowLeft" && aqsaState.page < 604) renderAqsaPage(aqsaState.page + 1, "next");
+      else if (e.key === "ArrowRight" && aqsaState.page > 1) renderAqsaPage(aqsaState.page - 1, "prev");
+      else if (e.key === "Escape") {
+        if (!$("aqsaSheetBg").hidden) $("aqsaSheetBg").hidden = true;
+        else closeAqsaMushaf();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (!reader.hidden) fitAqsaFont();
+    });
+  }
+
+  function openAqsaMushaf(pageNum = 1) {
+    initAqsaEvents();
+    const reader = $("aqsaReader");
+    const isNight = aqsaState.night === null ? !!state.settings.dark : !!aqsaState.night;
+    reader.classList.toggle("night", isNight);
+    $("aqsaNightBtn").textContent = isNight ? "☀️" : "🌙";
+    reader.hidden = false;
+    reader.classList.remove("hud-on");
+    aqsaState.hudOpen = false;
+    document.body.classList.add("aqsa-open");
+
+    renderAqsaPage(pageNum);
+    analytics.event("section_open", { section: "mushaf" });
+
+    if (!store.get("mirath_aqsa_hint_seen", false)) {
+      store.set("mirath_aqsa_hint_seen", true);
+      const hint = $("aqsaHint");
+      hint.classList.add("show");
+      setTimeout(() => hint.classList.remove("show"), 3600);
+    }
   }
 
   function openMushafPage(pageNum = 1, push = true) {

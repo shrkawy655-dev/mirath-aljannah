@@ -8,8 +8,8 @@
  */
 window.MIRATH_CONFIG = {
   APP_NAME: "ميراث الجنة",
-  APP_VERSION: "8.0.0",
-  APP_BUILD: 800,
+  APP_VERSION: "8.1.0",
+  APP_BUILD: 810,
   APP_URL: "https://shrkawy655-dev.github.io/mirath-aljannah/",
   STATS_API: "https://abacus.jasoncameron.dev",
   STATS_NAMESPACE: "mirath-aljannah-shrkawy655",
